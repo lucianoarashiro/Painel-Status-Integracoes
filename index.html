@@ -4,140 +4,473 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de integrações</title>
-<meta name="claude:search" content="Painel gamificado para acompanhar as integrações de um projeto SAP SuccessFactors com vários fornecedores. Cada fornecedor é uma unidade com uma trilha em zigue-zague de círculos grandes e coloridos, um por integração, como num app de aprendizado de idiomas; tocar num círculo mostra a etapa, a pendência e as horas. No topo, progresso geral em anel e contadores; no fim, quem está devendo e horas. Dá para colar os dados da própria planilha.">
+<meta name="claude:search" content="Painel para acompanhar e cadastrar as integrações de um projeto SAP SuccessFactors com vários fornecedores. Visão combinada com um bloco por fornecedor e uma linha de metrô por integração, e linha do tempo por times e sprints que diz se o projeto está atrasado; kanban, trilha, álbum e metrô ficam em outras visões. Fornecedores, integrações e pendências são cadastrados no próprio painel e podem ser exportados e importados como três arquivos JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:light-dark(#fff,#131f24);--ink:light-dark(#3c3c3c,#f1f7fb);--mute:light-dark(#9a9a9a,#a8bac4);--line:light-dark(#e5e5e5,#37464f);--card:light-dark(#fff,#1a2a31);
+:root{color-scheme:dark;--bg:light-dark(#fff,#131f24);--ink:light-dark(#3c3c3c,#f1f7fb);--mute:light-dark(#9a9a9a,#a8bac4);--line:light-dark(#e5e5e5,#37464f);--card:light-dark(#fff,#1a2a31);--soft:light-dark(#f7f7f7,#1f3038);
 --pre:#afafaf;--pre2:#8f8f8f;--spec:#a26bf5;--spec2:#7c45d6;--dev:#2fa4f5;--dev2:#1a7fc4;--val:#ff9f1a;--val2:#d97e00;--done:#ffc21a;--done2:#d9a000;--red:#ff4b4b;--red2:#d93030}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:700;overflow-x:clip}
-main{max-width:620px;margin:0 auto;padding:24px max(4vw,16px) 72px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
 h1,h2,h3{margin:0;font-weight:900;line-height:1.1}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--dev);outline-offset:3px}
 .mute{color:var(--mute)}
+.red{color:var(--red)}
+.pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:13px;font-weight:800;color:#fff;background:var(--c)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
 
 <style>
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 4px 0 var(--line)}
-.ring{width:112px;height:112px;position:relative}
+.top{padding:24px 0 0}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
+.ring{width:96px;height:96px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:900}
-.hero h1{font-size:clamp(22px,4vw,28px)}
-.hero p{margin:4px 0 12px;color:var(--mute);font-size:15px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:900}
+.hero h1{font-size:clamp(21px,3.4vw,27px)}
+.hero p{margin:4px 0 10px;color:var(--mute);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;border:2px solid var(--line);font-size:15px}
-.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;border:2px solid var(--line);font-size:14px}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--c)}
 .chip.hot{border-color:var(--red);color:var(--red)}
-@media(max-width:420px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.chips{justify-content:center}}
-.fl{display:flex;gap:8px;margin:20px 0 4px;overflow-x:auto;padding:2px 2px 6px}
-.fl button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 16px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 var(--line);font-weight:800}
-.fl button[aria-pressed=true]{background:light-dark(#ddf4ff,#1d3a4a);border-color:var(--dev);color:var(--dev2);box-shadow:0 3px 0 var(--dev)}
-.fl button:active{transform:translateY(3px);box-shadow:none}
-.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:460px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.chips{justify-content:center}}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1400px;margin:0 auto}
+.content{min-width:0}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 10px 24px max(2vw,14px);display:grid;align-content:start;gap:14px;border-right:2px solid var(--line)}
+.brand{margin:0;font-size:20px;font-weight:900}
+.sel{display:grid;gap:8px}
+.sel details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:800;padding:8px 4px;min-height:40px;list-style:none}
+.sel details summary::before{content:"▸ "}.sel details[open] summary::before{content:"▾ "}
+.sel details{display:grid;gap:8px}
+.sel details[open]{display:grid}
+.sel details a{margin-top:8px}
+.sdata{display:grid;gap:8px;border-top:2px solid var(--line);padding-top:12px}
+.sh3{margin:6px 0 0;font-size:12px;font-weight:900;color:var(--mute);text-transform:none}
+.dbst{margin:0;font-size:13px;color:var(--mute);font-weight:700}
+.dbst.ro{color:var(--val2)}
+.sbtn{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;border:0;border-radius:12px;background:var(--dev);color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--dev2);cursor:pointer;text-align:center}
+.sbtn.g{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.ro-mode [data-w]{display:none!important}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;border-right:0;border-bottom:2px solid var(--line);padding:14px 16px}.sel{display:flex;flex-wrap:wrap}.sel details{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sel details a{margin-top:0}.sdata{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sh3,.dbst{grid-column:1/-1}}
+.sel a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;box-shadow:0 3px 0 var(--line);font-weight:800;font-size:15px}
+.sel a b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:12px}
+.sel a[aria-current=page]{background:light-dark(#ddf4ff,#1d3a4a);border-color:var(--dev);color:var(--dev2);box-shadow:0 3px 0 var(--dev)}
+.sel a[aria-current=page] b{background:var(--dev);color:#fff}
+.intro{margin:10px 0 4px;color:var(--mute);font-size:15px;max-width:70ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:6px 0 0}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
 </style>
-<section class="hero">
-  <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--done)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringpct">0%</b></div>
-  <div><h1 id="title">Integrações</h1><p id="sub"></p><div class="chips" id="chips"></div></div>
-</section>
-<div class="fl" role="group" aria-label="Filtro">
-  <button data-f="all" aria-pressed="true">Todas</button>
-  <button data-f="pend" aria-pressed="false">Com pendência</button>
-  <button data-f="late" aria-pressed="false">Atrasadas</button>
-  <button data-f="done" aria-pressed="false">Concluídas</button>
-</div>
-<div class="key"><span style="--c:var(--pre)">Pré-requisitos</span><span style="--c:var(--spec)">Especificação</span><span style="--c:var(--dev)">Desenvolvimento</span><span style="--c:var(--val)">Validação</span><span style="--c:var(--done)">Concluída</span></div>
+<div class="shell">
+<aside class="side" aria-label="Navegação">
+  <p class="brand">Integrações</p>
+  <nav class="sel" id="sel" aria-label="Visões">
+    <a href="#combinada">Combinada</a>
+    <a href="#tempo">Linha do tempo</a>
+    <details id="outras"><summary>Outras visões</summary>
+      <a href="#kanban">Kanban</a>
+      <a href="#trilha">Trilha</a>
+      <a href="#album">Álbum</a>
+      <a href="#metro">Metrô</a>
+    </details>
+  </nav>
+  <div class="sdata">
+    <p class="sh3">Cadastro</p>
+    <p id="dbst" class="dbst">Carregando…</p>
+    <button class="sbtn" data-act="new-forn" data-w>+ Fornecedor</button>
+    <button class="sbtn" data-act="new-int" data-w>+ Integração</button>
+    <button class="sbtn" data-act="new-pend" data-w>+ Pendência</button>
+    <p class="sh3">Arquivos JSON</p>
+    <button class="sbtn g" data-act="export">Exportar os 3 JSON</button>
+    <label class="sbtn g" data-w>Importar JSON<input type="file" id="f-imp" accept=".json,application/json" multiple hidden></label>
+  </div>
+</aside>
+<div class="content">
+<header class="top wrap">
+  <section class="hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--done)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringpct">0%</b></div>
+    <div><h1 id="title">Integrações</h1><p id="sub"></p><div class="chips" id="chips"></div></div>
+  </section>
+  <p class="intro" id="intro"></p>
+  <div class="mode"><span>Mostrar progresso como</span><span class="tg" role="group" aria-label="Modo de progresso"><button data-m="acoes" aria-pressed="true">Entregas (3/4)</button><button data-m="pct" aria-pressed="false">Percentual</button></span></div>
+  <div class="key"><span style="--c:var(--pre)">Pré-requisitos</span><span style="--c:var(--spec)">Especificação</span><span style="--c:var(--dev)">Desenvolvimento</span><span style="--c:var(--val)">Validação</span><span style="--c:var(--done)">Concluída</span></div>
+</header>
 
 <style>
-.unit{margin-top:36px}
-.ub{border-radius:18px;padding:16px 18px;color:#fff;background:var(--u);box-shadow:0 5px 0 var(--u2);display:grid;gap:10px}
+.view{padding:8px 0 56px}
+.unit{margin-top:32px;max-width:620px}
+.ub{border-radius:18px;padding:14px 18px;color:#fff;background:var(--u);box-shadow:0 5px 0 var(--u2);display:grid;gap:8px}
 .ub .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ub h2{font-size:22px}
-.ub small{font-size:14px;opacity:.9}
-.ubar{height:14px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden}
+.ub h2{font-size:21px}
+.ub small{font-size:14px;opacity:.92}
+.ubar{height:12px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden}
 .ubar i{display:block;height:100%;border-radius:8px;background:#fff}
-.path{display:grid;gap:18px;padding:26px 0 6px}
+.path{display:grid;gap:16px;padding:24px 0 4px}
 .step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-left:var(--x)}
-.node{position:relative;width:72px;height:66px;border-radius:50%;border:0;background:var(--c);box-shadow:0 7px 0 var(--c2);cursor:pointer;display:grid;place-items:center;color:#fff;margin-bottom:7px}
+.node{position:relative;width:68px;height:62px;border-radius:50%;border:0;background:var(--c);box-shadow:0 7px 0 var(--c2);cursor:pointer;display:grid;place-items:center;color:#fff;margin-bottom:7px}
 .node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--c2)}
-.node svg{width:30px;height:30px}
-.node.man{background:light-dark(#f2f2f2,#25343b);box-shadow:0 7px 0 var(--line);color:var(--mute)}
+.node svg,.ic svg{width:28px;height:28px}
+.node.man{background:light-dark(#f2f2f2,#25343b);box-shadow:0 7px 0 var(--line);color:var(--mute);cursor:default}
 .node.cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:.35}
-.badge{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;border:3px solid var(--bg)}
+.badge{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center;border:3px solid var(--bg)}
 .lbl{display:grid;gap:2px}
 .lbl b{font-size:16px;font-weight:800;line-height:1.25}
 .lbl span{font-size:14px;color:var(--mute)}
-.lbl span.c{color:var(--c2)}
-.it.manual .lbl b{color:var(--mute);text-decoration:line-through}
-.bub{grid-column:1/-1;border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 0 var(--line);font-size:15px;display:grid;gap:10px;margin-top:4px}
+.lbl .c{color:var(--c2)}
+.manual .lbl b{color:var(--mute);text-decoration:line-through}
+.bub{grid-column:1/-1;border:2px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 var(--line);font-size:15px;display:grid;gap:10px}
 .bub[hidden]{display:none}
 .dots{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
-.dots i{height:10px;border-radius:5px;background:var(--line)}
+.dots i{height:9px;border-radius:5px;background:var(--line)}
 .dots i.on{background:var(--c)}
-.pend{background:light-dark(#ffeaea,#3b2224);color:light-dark(#c62828,#ff9a9a);border-radius:12px;padding:10px 12px}
-.bub dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:0;font-weight:600}
-.bub dt{color:var(--mute)}
-.bub dd{margin:0}
-.none{padding:32px 0;text-align:center;color:var(--mute)}
+.pend{background:light-dark(#ffeaea,#3b2224);color:light-dark(#c62828,#ff9a9a);border-radius:12px;padding:9px 12px;font-size:15px}
+dl.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:3px 10px;margin:0;font-weight:600;font-size:15px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0}
 </style>
-<div id="units"></div>
+<style>
+.blk{margin-top:30px;border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);overflow:hidden;background:var(--card)}
+.bh{background:var(--u);color:#fff;padding:16px 20px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px 24px}
+.bt{flex:1 1 240px;display:grid;gap:8px;max-width:420px}
+.bt h2{font-size:clamp(21px,3vw,26px)}
+.bt small{font-size:14px;opacity:.92}
+.skw{flex:0 0 auto;margin-left:auto;display:grid;justify-items:end;gap:8px}
+.skst{position:relative;width:170px;height:100px;border:0;background:none;padding:0;cursor:pointer;color:#fff}
+.skb{position:absolute;top:0;left:0;width:150px;height:84px;border-radius:12px;border:3px solid #fff;background:repeating-linear-gradient(45deg,var(--u2) 0 8px,color-mix(in srgb,var(--u2) 70%,#000) 8px 16px);box-shadow:0 4px 0 rgba(0,0,0,.2);transform:translate(calc(var(--i)*8px),calc(var(--i)*6px)) rotate(var(--rot));z-index:calc(10 - var(--i));transition:transform .2s}
+.skb.top{display:grid;place-content:center;text-align:center;gap:0;background:var(--u2)}
+.skb.top b{font-size:28px;font-weight:900;line-height:1}
+.skb.top span{font-size:13px;font-weight:800}
+.skb.top em{font-style:normal;font-size:11.5px;background:#fff;color:var(--red);border-radius:8px;padding:0 6px;margin-top:3px;justify-self:center;font-weight:900}
+.skst:hover .skb.top{transform:translate(0,-3px) rotate(var(--rot))}
+.blk.open .skst .skb.top span::after{content:" · fechar"}
+.skall{display:none;flex-wrap:wrap;gap:14px;padding:16px 20px 18px;background:var(--soft);border-bottom:2px solid var(--line)}
+.blk.open .skall{display:flex}
+.skall .sk{transform:rotate(var(--rot));animation:flipin .45s ease-out both;animation-delay:calc(var(--i)*90ms);backface-visibility:hidden}
+@keyframes flipin{from{transform:perspective(600px) rotateY(180deg) rotate(var(--rot));opacity:.2}}
+@media(max-width:520px){.skw{margin-left:0;justify-items:start}}
+.sk{width:178px;padding:8px 10px 9px;border-radius:12px;background:var(--o1);color:#3c3c3c;border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transform:rotate(var(--rot));display:grid;gap:3px;font-size:13px;line-height:1.3}
+.sk b{font-size:12px;font-weight:900;color:var(--o2)}
+.sk p{margin:0;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sk span{font-size:12px;color:#6b6b6b}
+.sk.late{background:#ffe3e3}
+.sk.late span{color:#d93030;font-weight:900}
+.sk.more{width:auto;background:rgba(255,255,255,.22);color:#fff;border-style:dashed;place-content:center;font-weight:900;font-size:15px}
+.ok{font-size:14px;background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;align-self:center}
+.lines{overflow-x:auto;padding:6px 0 10px}
+.lr.sum{background:var(--soft)}
+.lr.sum>.lab{background:var(--soft);font-size:13px;color:var(--ink)}
+.lr.sum>.lab small{font-size:12px}
+.cv{display:grid;place-items:center;padding:8px 2px}
+.cv span{min-width:48px;text-align:center;padding:3px 8px;border-radius:10px;font-size:13.5px;font-weight:900;border:2px solid var(--k);color:var(--k2);background:var(--card)}
+.cv span.full{background:var(--k);color:#fff}
+.cv span.zero{border-color:var(--line);color:var(--mute)}
+.blk.ov .bh{background:light-dark(#3c3c3c,#2a3a42)}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.mode .tg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.mode button{border:0;background:var(--card);padding:6px 14px;min-height:40px;cursor:pointer;font-weight:800}
+.mode button[aria-pressed=true]{background:var(--dev);color:#fff}
+.lg2{min-width:1010px}
+.lr{display:grid;grid-template-columns:230px repeat(11,minmax(70px,1fr));align-items:center}
+.lr>.lab{position:sticky;left:0;z-index:2;background:var(--card);padding:8px 14px 8px 20px;display:grid;gap:1px;align-self:stretch;align-content:center;border-right:2px solid var(--line)}
+.lab b{font-size:15px;line-height:1.2}
+.lbt{all:unset;cursor:pointer;font-size:15px;font-weight:800;line-height:1.2}
+.lbt:hover{text-decoration:underline}
+.lbt:focus-visible{outline:3px solid var(--dev);outline-offset:2px}
+.lr.m .lbt{text-decoration:line-through;color:var(--mute)}
+.lab small{font-size:12.5px;color:var(--mute)}
+.lab .red{font-size:12.5px}
+.hd2{font-size:11.5px;font-weight:800;color:var(--mute);text-align:center;line-height:1.2;padding:8px 5px 4px;hyphens:manual;overflow-wrap:normal;align-self:end}
+.hd2.ph{font-size:11px;font-weight:900;color:var(--k2);border-bottom:4px solid var(--k);padding:10px 2px 4px}
+.lr.hdr>.lab{padding-top:10px;padding-bottom:4px;font-size:12px;color:var(--mute)}
+.cl{position:relative;height:66px;display:grid;place-items:center}
+.cl::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:var(--line)}
+.lr>.cl:nth-child(2)::before{left:50%}
+.lr>.cl:last-child::before{right:50%}
+.cl.past::before{background:var(--k)}
+.cl.cur::before{background:linear-gradient(90deg,var(--k) 50%,var(--line) 50%)}
+.cl.cur.end::before{background:var(--k)}
+.cl i{position:relative;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.cl.past i{background:var(--k);border-color:var(--k)}
+.nd{position:relative;width:46px;height:42px;border-radius:50%;border:0;background:var(--k);box-shadow:0 5px 0 var(--k2);color:#fff;display:grid;place-items:center;cursor:pointer;margin-bottom:5px}
+.nd:active{transform:translateY(4px);box-shadow:0 1px 0 var(--k2)}
+.nd svg{width:22px;height:22px}
+.nd .badge{width:20px;min-width:20px;height:20px;font-size:12px;border-width:2px;top:-6px;right:-6px}
+.lr.m .cl::before{background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 15px)}
+.lr.m .cl i{display:none}
+.lr.m .lab b{text-decoration:line-through;color:var(--mute)}
+.lr+.lr{border-top:1px solid var(--line)}
+.dt{position:sticky;left:0;max-width:min(100%,calc(100vw - 2*max(4vw,16px) - 4px));padding:4px 20px 16px;display:grid;gap:10px}
+.dt[hidden]{display:none}
+.rwb{display:grid;gap:2px;border:2px dashed var(--spec);background:light-dark(#f5efff,#2a2340);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px}
+.rwb b{color:var(--spec2);font-weight:900}
+.rwb span{font-weight:600}
+.rwc{display:inline-flex;align-items:center;font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:10px;border:2px dashed var(--spec);color:var(--spec2);background:light-dark(#f5efff,#2a2340);white-space:nowrap}
+.cl.gh::before{background:repeating-linear-gradient(90deg,var(--k) 0 7px,transparent 7px 13px)!important;opacity:.7}
+.cl.gh i{border-style:dashed;border-color:var(--k)}
+.gst{position:relative;width:40px;height:36px;border-radius:50%;border:3px dashed var(--k);color:var(--k2);display:grid;place-items:center;background:var(--card);opacity:.8}
+.gst svg{width:18px;height:18px}
+.gst::after{content:"↩";position:absolute;top:-12px;left:-12px;width:20px;height:20px;border-radius:50%;background:var(--spec);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.lab .rwl{font-size:12.5px;color:var(--spec2);font-weight:800}
+.dt .dots{max-width:420px}
+</style>
+<main class="wrap">
+<section class="view" id="v-combinada"></section>
+<style>
+:root{--ok:#14b8a6;--ok2:#0e8f81}
+.plc{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:10px;background:var(--pc);color:#fff;white-space:nowrap}
+.plc.ok{--pc:var(--ok)}.plc.risk{--pc:var(--val)}.plc.late{--pc:var(--red)}.plc.done{--pc:var(--done2)}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px;overflow-x:auto;padding:22px 2px 12px;scroll-snap-type:x mandatory}
+.kcol{scroll-snap-align:start;background:var(--soft);border-radius:18px;padding:10px;display:grid;gap:12px;align-content:start}
+.kcol>header{border-radius:12px;background:var(--k);color:#fff;padding:10px 12px;box-shadow:0 4px 0 var(--k2);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kcol>header h3{font-size:16px}
+.kcol>header small{font-size:13px;opacity:.92}
+.kc{border:0;background:none;padding:0;text-align:left;cursor:pointer;perspective:900px;width:100%;color:inherit}
+.kin{display:block}
+.kc.anim .kin{animation:kflip .35s ease-out}
+@keyframes kflip{from{transform:perspective(700px) rotateY(-90deg)}}
+.kc .kf.bk{display:none}
+.kc.fl .kf{display:none}
+.kc.fl .kf.bk{display:grid}
+.pch{display:inline-flex;align-items:center;font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:10px;border:2px solid var(--red);color:var(--red)}
+.pch.lt{background:var(--red);color:#fff}
+.kf{border-radius:14px;border:2px solid var(--line);border-left:8px solid var(--u);background:var(--card);box-shadow:0 4px 0 var(--line);padding:10px 12px;display:grid;gap:7px;align-content:start}
+.kf .vn{font-size:12.5px;color:var(--u2);font-weight:900}
+.kf b{font-size:15px;line-height:1.25}
+.kf .row{display:flex;flex-wrap:wrap;gap:6px}
+.kf .fl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--red);font-weight:900}
+.kf .fl i{width:22px;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--red) 0 3px,var(--red2) 3px 6px);transform:rotate(-6deg)}
+.kf.bk{background:var(--soft)}
+.kf.bk .pend{font-size:14px}
+.kempty{font-size:13px;color:var(--mute);padding:4px}
+.kbv{margin-top:28px;border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);overflow:hidden;background:var(--card)}
+.kbv .bh{padding:14px 20px}
+.kbs{overflow-x:auto;padding:12px 14px 14px}
+.kb11{display:grid;grid-template-columns:repeat(11,minmax(168px,1fr));gap:8px;min-width:1950px}
+.kph{font-size:12px;font-weight:900;color:var(--k2);border-bottom:4px solid var(--k);padding:0 4px 4px}
+.kbv .kcol{grid-row:2}
+.kbv .kcol.e{background:none;border:2px dashed var(--line)}
+.kbv .kcol>header h3{font-size:13px;line-height:1.2}
+.kbv .kcol{border-radius:14px;padding:8px}
+.kbv .kcol>header{padding:7px 10px;border-radius:10px}
+.kbv .kcol>header h3{font-size:14px}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:20px;font-size:14px;color:var(--mute)}
+.cfg label{display:inline-flex;align-items:center;gap:8px}
+.cfg input{font-size:16px;min-height:40px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.cfg input[type=number]{width:70px}
+.sg{position:relative;display:grid;grid-template-columns:130px repeat(var(--n),minmax(120px,1fr));grid-auto-rows:auto;padding:0 0 10px}
+.sh{grid-row:1;padding:10px 8px 8px;border-bottom:2px solid var(--line);text-align:center;display:grid;font-size:12px;color:var(--mute)}
+.sh b{font-size:15px;color:var(--ink)}
+.sh.cur{background:light-dark(#fff3f3,#3b2224)}
+.sh.lane{text-align:left;padding-left:18px;align-content:end;font-weight:900}
+.lane{grid-column:1;position:sticky;left:0;z-index:3;background:var(--card);padding:0 12px 0 18px;display:grid;align-content:center;font-weight:900;border-right:2px solid var(--line);min-height:120px}
+.cell{border-left:1px dashed var(--line);border-bottom:1px solid var(--line)}
+.cell.cur{background:light-dark(#fff8f8,#251b1d)}
+.vb{position:relative;z-index:2;margin:10px 5px;border:0;border-radius:16px;background:var(--u);color:#fff;box-shadow:0 5px 0 var(--u2);padding:10px 12px;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start}
+.vb b{font-size:15px;line-height:1.2}
+.vb>span{font-size:12.5px}
+.vb .plc{justify-self:start;border:2px solid #fff}
+.vb.on{outline:3px solid var(--ink);outline-offset:2px}
+.vd{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.vd i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--ok)}
+.vd i.risk{background:var(--val)}.vd i.late{background:var(--red)}.vd i.done{background:var(--done)}
+.tdy2{position:absolute;top:0;bottom:0;left:calc(130px + (100% - 130px) * var(--t));border-left:3px solid var(--red);z-index:4;pointer-events:none}
+.tdy2 span{position:absolute;top:2px;left:4px;font-size:11px;font-weight:900;color:var(--red);background:var(--card);padding:0 4px;border-radius:6px}
+.vdet{margin-top:18px;border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:14px 18px;display:grid;gap:4px}
+.vdet header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:6px}
+.vdet h3{font-size:19px}
+.vdet header span{font-size:14px}
+.vr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto 14px;gap:4px 12px;align-items:center;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;border-radius:10px;min-height:44px}
+.vr:hover{background:var(--soft)}
+.vr .go{font-size:20px;color:var(--mute);font-weight:900}
+.lr.hl,.lr.hl>.lab{animation:hl 2.6s ease-out}
+@keyframes hl{0%,40%{background:light-dark(#ddf4ff,#1d3a4a)}}
+.lr.hl{outline:3px solid var(--dev);outline-offset:-3px;border-radius:8px}
+.vr span{color:var(--mute)}
+@media(max-width:640px){.vr{grid-template-columns:minmax(0,1fr) auto 14px}.vr span:nth-child(2),.vr span:nth-child(3){grid-column:1}}
+.ans{margin-top:24px;border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);padding:20px 22px;display:grid;gap:12px}
+.ans h2{font-size:clamp(24px,3.4vw,32px)}
+.ans h2 em{font-style:normal;color:var(--red)}
+.ans h2 em.ok{color:var(--ok2)}
+.ans p{margin:0;color:var(--mute);font-size:15.5px}
+.ans p b{color:var(--ink)}
+.ans .row{display:flex;flex-wrap:wrap;gap:8px}
+.tl{margin-top:22px;border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);overflow:hidden;background:var(--card)}
+.tls{overflow-x:auto}
+.tg{min-width:920px}
+.tr{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:stretch}
+.tr+.tr{border-top:1px solid var(--line)}
+.tr>.lab{position:sticky;left:0;z-index:3;background:var(--card);padding:8px 14px 8px 18px;border-right:2px solid var(--line);display:grid;gap:2px;align-content:center}
+.tr>.lab b{font-size:14.5px;line-height:1.2}
+.tr>.lab small{font-size:12.5px;color:var(--mute)}
+.trk{position:relative;min-height:52px}
+.mo{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.tr.hd .trk{min-height:34px}
+.tr.hd .mo span{position:absolute;top:8px;left:6px;font-size:12px;color:var(--mute);font-weight:800;white-space:nowrap;text-transform:capitalize}
+.tr.vg{background:var(--soft)}
+.tr.vg>.lab{background:var(--soft)}
+.tr.vg .trk{min-height:40px}
+.tdy{position:absolute;top:0;bottom:0;width:0;border-left:3px solid var(--red);z-index:2}
+.tr.hd .tdy span{position:absolute;bottom:4px;left:5px;font-size:11px;font-weight:900;color:var(--red)}
+.bar{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:11px;background:color-mix(in srgb,var(--pc) 22%,var(--card));border:2px solid var(--pc);overflow:visible}
+.bar>i{display:block;height:100%;border-radius:9px;background:var(--pc)}
+.bar>u{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.bar.ok{--pc:var(--ok)}.bar.risk{--pc:var(--val)}.bar.late{--pc:var(--red)}.bar.done{--pc:var(--done)}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:12px 18px;border-top:2px solid var(--line)}
+.tleg span{display:inline-flex;align-items:center;gap:6px}
+.tleg .s1::before{content:"";width:26px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ok) 55%,color-mix(in srgb,var(--ok) 22%,var(--card)) 55%);border:2px solid var(--ok)}
+.tleg .s2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--ink)}
+.tleg .s3::before{content:"";width:0;height:18px;border-left:3px solid var(--red)}
+</style>
+<section class="view" id="v-kanban" hidden></section>
+<section class="view" id="v-tempo" hidden></section>
+<section class="view" id="v-trilha" hidden></section>
 
 <style>
-.box{margin-top:48px;border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
-.box h2{font-size:20px;margin-bottom:12px}
-.who{display:grid;gap:12px}
-.who div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.who .wb{grid-column:1/-1;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
-.who .wb i{display:block;height:100%;border-radius:8px;background:var(--red)}
-.who em{font-style:normal;color:var(--mute);font-size:14px}
-.hrsbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hrsbig b{font-size:36px;font-weight:900}
-.hrsbig span{color:var(--mute)}
-.hb{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 8px}
-.hb i{display:block;height:100%;border-radius:8px;background:var(--dev)}
+.page{margin-top:28px;border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--line);background:light-dark(#fffdf6,#18262c)}
+.page>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.page h2{font-size:20px}
+.stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.stk{position:relative;aspect-ratio:3/4;border-radius:14px;border:3px dashed var(--line);background:var(--soft);overflow:hidden;display:grid;align-content:space-between;padding:10px;text-align:center}
+.stk .fill{position:absolute;left:0;right:0;bottom:0;height:var(--p);background:color-mix(in srgb,var(--u) 22%,transparent);border-top:2px dashed color-mix(in srgb,var(--u) 60%,transparent)}
+.stk .no{position:relative;font-size:13px;color:var(--mute);text-align:left}
+.stk .ic{position:relative;display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--line);color:var(--mute)}
+.stk .nm{position:relative;font-size:14px;line-height:1.2}
+.stk .st{position:relative;font-size:12.5px;color:var(--mute)}
+.stk.got{border:3px solid #fff;background:linear-gradient(150deg,var(--u),var(--u2));color:#fff;box-shadow:0 5px 0 var(--u2),0 0 0 2px var(--u2)}
+.stk.got .no,.stk.got .st{color:rgba(255,255,255,.85)}
+.stk.got .ic{background:rgba(255,255,255,.25);color:#fff}
+.stk.got::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);transform:translateX(-100%);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.stk.man{opacity:.45}
+.stk .bd{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.albtot{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.albtot b{font-size:34px;font-weight:900}
+.albtot .tb{flex:1 1 200px;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.albtot .tb i{display:block;height:100%;background:var(--done)}
 </style>
-<section class="box" id="devendo"><h2>Quem está devendo</h2><div class="who" id="who"></div></section>
-<section class="box" id="horas"><h2>Horas</h2><div id="hrs"></div></section>
+<section class="view" id="v-album" hidden></section>
+
+
+
 
 <style>
-footer{margin-top:40px;font-size:14px;color:var(--mute);font-weight:600}
+.mnav{display:flex;gap:8px;margin:22px 0 10px;align-items:center}
+.mnav button{min-height:44px;min-width:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);cursor:pointer;font-size:20px}
+.metro{overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 16px}
+.mline{display:grid;grid-template-columns:repeat(11,160px);position:relative;width:max-content}
+.mline::before{content:"";position:absolute;left:80px;right:80px;top:58px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--pre) 0 22%,var(--spec) 22% 40%,var(--dev) 40% 67%,var(--val) 67% 87%,var(--done) 87%)}
+.stn{scroll-snap-align:start;display:grid;justify-items:center;align-content:start;gap:8px;padding:0 6px}
+.stn h3{font-size:13px;font-weight:800;text-align:center;height:40px;display:grid;align-items:end;line-height:1.15}
+.dot{position:relative;width:38px;height:38px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center;font-size:14px;font-weight:900;z-index:1}
+.dot.has{background:var(--c);color:#fff}
+.gar{font-size:11px;font-weight:900;color:#fff;background:var(--red);border-radius:8px;padding:1px 8px}
+.wag{width:100%;border:2px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:7px 8px;background:var(--card);box-shadow:0 3px 0 var(--line);font-size:13px;line-height:1.25;position:relative}
+.wag b{display:block;font-size:12px;color:var(--mute)}
+.wag.p::after{content:"!";position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+</style>
+<section class="view" id="v-metro" hidden></section>
+</main>
+
+<style>
+footer{padding:0 0 48px;font-size:14px;color:var(--mute);font-weight:600}
 footer details{border-top:2px solid var(--line);padding:14px 0}
 footer summary{cursor:pointer;font-weight:800;min-height:28px}
-footer ul{padding-left:1.1em}
-textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink)}
+.tal{display:block;margin-top:12px;font-weight:800;color:var(--ink)}
+textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink)}
 .btn{margin:10px 10px 0 0;min-height:44px;padding:8px 18px;border:0;border-radius:14px;background:var(--dev);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--dev2);cursor:pointer}
 .btn.g{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
 </style>
-<footer>
+<div class="mbg" id="mbg" hidden><div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt"></h2><button class="mx" data-act="close" aria-label="Fechar">×</button></header><form id="mf" novalidate></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<style>
+.mbg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.mbg[hidden]{display:none}
+.mdl{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card);border-radius:22px;border:2px solid var(--line);box-shadow:0 6px 0 var(--line);padding:18px 20px 20px}
+.mdl header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.mdl h2{font-size:22px}
+.mx{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:none;font-size:24px;cursor:pointer;color:var(--ink)}
+#mf{display:grid;gap:12px}
+#mf .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#mf label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:800}
+#mf input,#mf select,#mf textarea{font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;width:100%}
+#mf textarea{min-height:90px;font-weight:600}
+#mf .hint{font-size:13px;color:var(--mute);margin:0;font-weight:700}
+#mf .err{color:var(--red);font-size:14px;margin:0;font-weight:800}
+#mf .rwf{border:2px dashed var(--spec);border-radius:14px;padding:10px 12px;display:grid;gap:10px}
+#mf .rwf[hidden]{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:4px}
+.acts .r{display:flex;gap:10px;margin-left:auto}
+.btn{min-height:44px;padding:8px 18px;border:0;border-radius:14px;background:var(--dev);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--dev2);cursor:pointer;font-size:15px}
+.btn.g{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.del{background:var(--card);color:var(--red);border:2px solid var(--red);box-shadow:0 4px 0 var(--red2)}
+.btn.del.sure{background:var(--red);color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:min(520px,90vw)}
+.toast.on{opacity:1}
+.ia{display:flex;flex-wrap:wrap;gap:8px}
+.ib{min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.ib.p{background:var(--dev);border-color:var(--dev);color:#fff;box-shadow:0 3px 0 var(--dev2)}
+.pend .ib{min-height:32px;padding:2px 10px;font-size:13px;margin-left:8px;box-shadow:none}
+.pendrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bhb{display:flex;gap:8px;margin-top:4px}
+.bhb button{min-height:36px;padding:4px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.sk .ib{margin-top:4px;justify-self:start;min-height:30px;padding:2px 10px;font-size:12px;box-shadow:none;background:#fff;color:#3c3c3c;border-color:#ccc}
+.hist{font-size:13.5px;color:var(--mute);font-weight:600}
+.hist ol{margin:6px 0 0;padding-left:1.2em}
+.empty{margin-top:30px;border:3px dashed var(--line);border-radius:22px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
+.empty h2{font-size:22px}
+.empty p{margin:0;color:var(--mute);max-width:52ch}
+@media(max-width:520px){#mf .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="wrap">
   <details><summary>Como os números são calculados</summary><ul>
-    <li>Cada círculo é uma integração: fornecedor + processo.</li>
-    <li>A cor mostra a fase: pré-requisitos (documentação, credenciais, proxy), especificação (criação e validação/estimativa), desenvolvimento (desenvolvimento, testes unitários, validação tech), validação (validação da área, signoff) e concluída.</li>
-    <li>Progresso: cada uma das 11 etapas vale 10%. Processos manuais ficam fora das contas.</li>
-    <li>A estimativa de horas entra a partir de “Validando especificação / estimativa”.</li></ul></details>
-  <details><summary>Usar com os dados da sua planilha</summary>
-    <p>Copie a tabela com o cabeçalho e cole abaixo. Colunas, nesta ordem: ID, Fornecedor, Categoria, Processo, Direção, Tecnologia, Automação, Status, Pendência, Pendência com, Data de retorno, Horas estimadas, Horas realizadas, Histórico. Os dados ficam só no seu navegador.</p>
-    <textarea id="ta" placeholder="Cole aqui"></textarea>
-    <button class="btn" id="load">Atualizar</button><button class="btn g" id="reset">Voltar ao exemplo</button>
-    <p id="msg"></p></details>
+    <li>Cada integração é fornecedor + processo. Processos manuais ficam fora das contas.</li>
+    <li>Fases: pré-requisitos (documentação, credenciais, proxy), especificação (criação, validação/estimativa), desenvolvimento (desenvolvimento, testes unitários, validação tech), validação (área, signoff) e concluída.</li>
+    <li>Progresso: cada uma das 11 etapas vale 10%.</li>
+    <li>Retrabalho: quando o fornecedor muda a API ou a forma de acesso, o status volta para a etapa real e a coluna “Etapa máxima atingida” guarda até onde a integração já tinha chegado. O painel mostra esse ponto tracejado e separa o atraso causado por retrabalho.</li>
+    <li>Plano: cada fornecedor é planejado para um time e um intervalo de sprints; as datas saem do início da sprint 1 e da duração da sprint. Dentro desse intervalo, as 11 etapas são distribuídas por igual. Até meia etapa atrás do esperado é “no prazo”, até duas é “em risco” e mais que isso (ou fim planejado vencido) é “atrasada”.</li></ul></details>
 </footer>
-</main>
+</div>
+</div>
 
 <script>
 {
+/* ===== versão independente: guarda no navegador quando não está dentro do Claude ===== */
+if(!window.claude){(()=>{
+ const KEY="painelIntegracoes.v1",C=["fornecedores","integracoes","pendencias"];let st=null;const subs=[];
+ try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const snap=c=>({docs:Object.entries(st[c]||{}).map(([id,d])=>({id,exists:true,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}})),metadata:{fromCache:false,hasPendingWrites:false}});
+ const notify=c=>subs.filter(s=>s.c===c).forEach(s=>s.cb(snap(c)));
+ const ready=(async()=>{
+  await new Promise(r=>setTimeout(r,0));
+  if(st&&C.every(c=>st[c]))return;
+  st={fornecedores:{},integracoes:{},pendencias:{}};
+  for(const c of C){try{const r=await fetch("dados/"+c+".json",{cache:"no-store"});if(r.ok){const a=await r.json();if(Array.isArray(a))a.forEach(d=>{if(d&&d.id)st[c][String(d.id)]=d})}}catch(e){}}
+  if(!Object.keys(st.integracoes).length){const s=sampleDocs();st={fornecedores:Object.fromEntries(s.f.map(d=>[d.id,d])),integracoes:Object.fromEntries(s.i.map(d=>[d.id,d])),pendencias:Object.fromEntries(s.p.map(d=>[d.id,d]))}}
+  save();
+ })();
+ addEventListener("storage",e=>{if(e.key!==KEY)return;try{st=JSON.parse(e.newValue||"null")||{fornecedores:{},integracoes:{},pendencias:{}}}catch(_){return}C.forEach(notify)});
+ const db={
+  collection:c=>({onSnapshot(cb){const o={c,cb};subs.push(o);ready.then(()=>cb(snap(c)));return()=>{const i=subs.indexOf(o);if(i>=0)subs.splice(i,1)}}}),
+  doc:p=>{const[c,id]=p.split("/");return{
+   set:async d=>{await ready;(st[c]=st[c]||{})[id]=JSON.parse(JSON.stringify(d));save();notify(c)},
+   delete:async()=>{await ready;if(st[c])delete st[c][id];save();notify(c)}}}};
+ const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}};
+ window.__local=true;
+ window.claude={use:async n=>n==="db"?db:n==="user"?{can:async()=>true}:n==="downloads"?downloads:null};
+})()}
+
 const STAGES=["Aguardando documentação","Aguardando credenciais de acesso","Criando proxy","Criando especificação","Validando especificação / estimativa","Em desenvolvimento","Em testes unitários","Em validação tech","Em validação área","Aguardando signoff","Concluído"];
+const SHORT=["Aguardando documentação","Aguardando credenciais","Criando proxy","Criando especificação","Validando espec. / estimativa","Em desenvolvimento","Testes unitários","Validação tech","Validação área","Aguardando signoff","Concluído"];
 const norm=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
 const IDX=Object.fromEntries(STAGES.map((s,i)=>[norm(s),i]));
 const PH=i=>i===10?"done":i>=8?"val":i>=5?"dev":i>=3?"spec":"pre";
-const PHN={pre:"Pré-requisitos",spec:"Especificação",dev:"Desenvolvimento",val:"Validação",done:"Concluída"};
+const PHN={pre:"Pré-requisitos",spec:"Especificação",dev:"Desenvolvimento",val:"Validação",done:"Concluída",man:"Manual"};
 const ICON={
  pre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
  spec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
@@ -146,33 +479,25 @@ const ICON={
  done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
  man:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12"/></svg>'};
 const UC=[["#a26bf5","#7c45d6"],["#2fa4f5","#1a7fc4"],["#ff7a45","#d95a26"],["#14b8a6","#0e8f81"],["#ec5ba6","#c43a84"],["#5b7cfa","#3a59d6"]];
-const XS=[0,40,80,40];
+const OC={"fornecedor":["#ff4b4b","#d93030"],"ti cliente":["#2fa4f5","#1a7fc4"],"consultoria":["#a26bf5","#7c45d6"],"area rh":["#ff9f1a","#d97e00"],"seguranca da informacao":["#14b8a6","#0e8f81"]};
+const OCL={"fornecedor":["#ffe9d6","#d95a26"],"ti cliente":["#dff1ff","#1a7fc4"],"consultoria":["#efe4ff","#7c45d6"],"area rh":["#fff1d6","#b86a00"],"seguranca da informacao":["#d9f7f2","#0e8f81"],_:["#eef0f2","#5b6670"]};
+const ABBR=["Docu\u00admen\u00adtação","Creden\u00adciais","Proxy","Especi\u00adfi\u00adcação","Validação / estimativa","Desen\u00advolvi\u00admento","Testes unitários","Validação TI","Validação área","Signoff","Concluído"];
+const PHG=[["pre",0,2],["spec",3,4],["dev",5,7],["val",8,9],["done",10,10]];
+const RAR=[{n:"Comum",c:"#9aa5ab",c2:"#77838a"},{n:"Rara",c:"#2fa4f5",c2:"#1a7fc4"},{n:"Épica",c:"#a26bf5",c2:"#7c45d6"},{n:"Lendária",c:"#ff9f1a",c2:"#d97e00"}];
+const INTRO={
+ combinada:"Cada fornecedor é um bloco na largura toda. Cada linha de metrô é uma integração e o círculo grande mostra a etapa em que ela está. A linha “Entregues” conta quantas integrações já passaram de cada etapa (documentação recebida, proxy criado…). As figurinhas viradas ao lado do título são as pendências; toque nelas para virar e ver todas. Toque num círculo para ver os detalhes.",
+ kanban:"Um quadro por fornecedor, com as 11 etapas como colunas (agrupadas por fase) e um card por integração. A etiqueta mostra se está no prazo; toque num card para virá-lo e ver a pendência, as horas e o plano.",
+ tempo:"Responde se estamos atrasados. Cada time é uma raia e cada fornecedor ocupa as sprints planejadas para ele; a cor da etiqueta diz se está no prazo. Toque num fornecedor para ver onde cada integração está e onde deveria estar, e toque numa integração para abri-la na visão combinada.",
+ trilha:"Referência 1. Cada fornecedor é uma unidade e cada integração é um círculo da trilha. Toque num círculo para ver os detalhes.",
+ album:"Cada fornecedor é uma página e cada integração é uma figurinha. As concluídas ficam coladas e brilhando; as outras são silhuetas que vão se enchendo de cor conforme avançam.",
+//cartas:"Uma carta por integração, com a raridade pela complexidade técnica e os atributos na frente. Toque numa carta para virar e ver pendência, horas e direção.",
+//pilhas:"Cada fornecedor é um baralho. A carta de cima é a integração que mais precisa de atenção. Toque na pilha para abrir todas as integrações daquele fornecedor.",
+//responsaveis:"Um card por time, com as pendências dele como checklist, da mais atrasada para a mais nova. O card da consultoria também lista o que está em desenvolvimento.",
+ metro:"As 11 etapas como estações de uma linha. Cada integração é um vagão parado na estação onde está, e a estação com mais vagões aparece como gargalo."};
 
-const SAMPLE=[
-["INT-01","SaúdeVida Planos","Benefícios","Adesão ao plano de saúde","SF → Fornecedor","SFTP – layout posicional","Automática","Em desenvolvimento","","","",60,34,""],
-["INT-02","SaúdeVida Planos","Benefícios","Alteração de plano e dependentes","SF → Fornecedor","SFTP – layout posicional","Automática","Criando especificação","Layout de alteração difere do de adesão; detalhando regras de dependentes","Consultoria","2026-12-22","","",""],
-["INT-03","SaúdeVida Planos","Benefícios","Cancelamento do plano de saúde","SF → Fornecedor","SFTP – layout posicional","Automática","Validando especificação / estimativa","Estimativa de 40h aguardando aprovação","TI cliente","2026-12-20",40,"",""],
-["INT-04","SaúdeVida Planos","Benefícios","Coparticipação para a folha","Fornecedor → ECP","SFTP – layout posicional","Automática","Aguardando documentação","Layout do arquivo de coparticipação não enviado","Fornecedor","2026-12-17","","",""],
-["INT-05","OdontoBem","Benefícios","Adesão ao plano odontológico","SF → Fornecedor","API REST","Automática","Em validação tech","","","",48,46,""],
-["INT-06","OdontoBem","Benefícios","Alteração de dependentes","SF → Fornecedor","API REST","Automática","Em testes unitários","","","",32,30,""],
-["INT-07","OdontoBem","Benefícios","Cancelamento do plano odontológico","SF → Fornecedor","API REST","Automática","Em validação área","Validar regra de cancelamento por desligamento x por opção","Área RH","2026-12-21",24,26,""],
-["INT-08","Vale Mais","Benefícios","Adesão e alteração de valores VR/VA","SF → Fornecedor","API REST","Automática","Aguardando signoff","Termo de aceite com o gestor de benefícios","Área RH","2026-12-18",56,52,""],
-["INT-09","Vale Mais","Benefícios","Pedido de crédito mensal","SF → Fornecedor","SFTP – CSV","Semiautomática","Concluído","","","",40,38,""],
-["INT-10","Vale Mais","Benefícios","Cancelamento VR/VA","SF → Fornecedor","API REST","Automática","Aguardando credenciais de acesso","Client ID e secret de homologação não liberados","Fornecedor","2026-12-16","","",""],
-["INT-11","Seguro Vida Prime","Benefícios","Movimentação mensal (adesão e cancelamento num arquivo só)","SF → Fornecedor","SFTP – Excel","Semiautomática","Criando proxy","Liberar regra de firewall para o SFTP","Segurança da Informação","2026-12-23","","",""],
-["INT-12","MoveFit","Benefícios","Elegibilidade à academia","SF → Fornecedor","API REST","Automática","Concluído","","","",32,30,""],
-["INT-13","Previ+","Previdência","Adesão à previdência privada","SF → Fornecedor","Web service SOAP","Automática","Aguardando documentação","WSDL e manual de integração","Fornecedor","2026-12-20","","",""],
-["INT-14","Previ+","Previdência","Alteração de contribuição","SF → Fornecedor","Web service SOAP","Automática","Aguardando documentação","WSDL e manual de integração","Fornecedor","2026-12-20","","",""],
-["INT-15","Previ+","Previdência","Cancelamento da previdência","—","Portal do fornecedor","Manual","","","","","","",""],
-["INT-16","Banco Horizonte","Banco","Abertura de conta salário","SF → Fornecedor","API REST","Automática","Em desenvolvimento","","","",80,22,""],
-["INT-17","Banco Horizonte","Banco","Retorno da conta aberta","Fornecedor → SF","API REST","Automática","Validando especificação / estimativa","Confirmar se o retorno vem por webhook ou consulta","Fornecedor","2026-12-22",36,"",""],
-["INT-18","Consignado Fácil","Consignado","Envio de margem consignável","SF → Fornecedor","SFTP – CSV","Automática","Criando especificação","","","","","",""],
-["INT-19","Consignado Fácil","Consignado","Retorno de descontos para a folha","Fornecedor → ECP","SFTP – CSV","Automática","Aguardando credenciais de acesso","Chave SSH do fornecedor não recebida","Fornecedor","2026-12-19","","",""],
-["INT-20","Ponto Certo","Ponto","Cadastro de colaboradores no relógio","SF → Fornecedor","API REST","Automática","Em testes unitários","","","",40,35,""],
-["INT-21","Ponto Certo","Ponto","Marcações para a folha","Fornecedor → ECP","API REST","Automática","Em desenvolvimento","Definir tratamento de marcações duplicadas","Área RH","2026-12-23",72,48,""],
-["INT-22","TalentHub","Recrutamento","Pré-admissão","Fornecedor → SF","API REST","Automática","Criando proxy","Proxy no API Management em configuração","TI cliente","2026-12-22","","",""],
-["INT-23","AprendaJá","Treinamento","Cadastro e desligamento de usuários","SF → Fornecedor","SFTP – CSV","Automática","Concluído","","","",24,20,""],
-["INT-24","Farmácia Club","Benefícios","Elegibilidade ao convênio farmácia","—","E-mail","Manual","","","","","","",""]];
+const S_I=[["ID", "Fornecedor", "Processo", "Status", "Automação", "Direção", "Tecnologia", "Horas estimadas", "Horas realizadas", "Etapa máxima atingida", "Retrabalho", "Horas de retrabalho", "Histórico"], ["INT-01", "SaúdeVida Planos", "Adesão ao plano de saúde", "Em desenvolvimento", "Automática", "SF → Fornecedor", "SFTP – layout posicional", 60, 34, "", "", "", "05/12 – Especificação aprovada; 10/12 – Desenvolvimento iniciado"], ["INT-02", "SaúdeVida Planos", "Alteração de plano e dependentes", "Criando especificação", "Automática", "SF → Fornecedor", "SFTP – layout posicional", "", "", "", "", "", "12/12 – Fornecedor enviou layout de alteração"], ["INT-03", "SaúdeVida Planos", "Cancelamento do plano de saúde", "Validando especificação / estimativa", "Automática", "SF → Fornecedor", "SFTP – layout posicional", 40, "", "", "", "", "15/12 – Especificação e estimativa enviadas"], ["INT-04", "SaúdeVida Planos", "Coparticipação para a folha", "Aguardando documentação", "Automática", "Fornecedor → ECP", "SFTP – layout posicional", "", "", "", "", "", "28/11 – Layout solicitado; 10/12 – Cobrado de novo"], ["INT-05", "OdontoBem", "Adesão ao plano odontológico", "Em validação tech", "Automática", "SF → Fornecedor", "API REST", 48, 46, "", "", "", "14/12 – Testes de ponta a ponta em homologação"], ["INT-06", "OdontoBem", "Alteração de dependentes", "Em testes unitários", "Automática", "SF → Fornecedor", "API REST", 32, 30, "", "", "", "16/12 – Testes unitários em andamento"], ["INT-07", "OdontoBem", "Cancelamento do plano odontológico", "Em validação área", "Automática", "SF → Fornecedor", "API REST", 24, 26, "", "", "", "17/12 – Enviado para validação do RH"], ["INT-08", "Vale Mais", "Adesão e alteração de valores VR/VA", "Aguardando signoff", "Automática", "SF → Fornecedor", "API REST", 56, 52, "", "", "", "17/12 – Termo de aceite enviado"], ["INT-09", "Vale Mais", "Pedido de crédito mensal", "Concluído", "Semiautomática", "SF → Fornecedor", "SFTP – CSV", 40, 38, "", "", "", "05/12 – Signoff recebido"], ["INT-10", "Vale Mais", "Cancelamento VR/VA", "Aguardando credenciais de acesso", "Automática", "SF → Fornecedor", "API REST", "", "", "", "", "", "09/12 – Credenciais solicitadas"], ["INT-11", "Seguro Vida Prime", "Movimentação mensal (adesão e cancelamento num arquivo só)", "Criando proxy", "Semiautomática", "SF → Fornecedor", "SFTP – Excel", "", "", "", "", "", "15/12 – Pedido de liberação aberto"], ["INT-12", "MoveFit", "Elegibilidade à academia", "Concluído", "Automática", "SF → Fornecedor", "API REST", 32, 30, "", "", "", "02/12 – Em produção"], ["INT-13", "Previ+", "Adesão à previdência privada", "Aguardando documentação", "Automática", "SF → Fornecedor", "Web service SOAP", "", "", "", "", "", "28/11 – Documentação solicitada"], ["INT-14", "Previ+", "Alteração de contribuição", "Aguardando documentação", "Automática", "SF → Fornecedor", "Web service SOAP", "", "", "", "", "", "28/11 – Documentação solicitada"], ["INT-15", "Previ+", "Cancelamento da previdência", "", "Manual", "—", "Portal do fornecedor", "", "", "", "", "", "Volume baixo; RH segue pelo portal"], ["INT-16", "Banco Horizonte", "Abertura de conta salário", "Criando especificação", "Automática", "SF → Fornecedor", "API REST", 80, 22, "Em desenvolvimento", "Banco mudou a API de abertura de conta (v2)", 16, "12/12 – Banco anunciou a API v2; 15/12 – Documentação nova recebida"], ["INT-17", "Banco Horizonte", "Retorno da conta aberta", "Validando especificação / estimativa", "Automática", "Fornecedor → SF", "API REST", 36, "", "", "", "", "14/12 – Dúvida enviada ao banco"], ["INT-18", "Consignado Fácil", "Envio de margem consignável", "Criando especificação", "Automática", "SF → Fornecedor", "SFTP – CSV", "", "", "", "", "", "16/12 – Especificação iniciada"], ["INT-19", "Consignado Fácil", "Retorno de descontos para a folha", "Aguardando credenciais de acesso", "Automática", "Fornecedor → ECP", "SFTP – CSV", "", "", "", "", "", "11/12 – Chave solicitada"], ["INT-20", "Ponto Certo", "Cadastro de colaboradores no relógio", "Aguardando credenciais de acesso", "Automática", "SF → Fornecedor", "API REST", 40, 35, "Em testes unitários", "Fornecedor trocou a forma de acesso (OAuth 2.0)", 6, "16/12 – Fornecedor trocou a autenticação para OAuth 2.0"], ["INT-21", "Ponto Certo", "Marcações para a folha", "Em desenvolvimento", "Automática", "Fornecedor → ECP", "API REST", 72, 48, "", "", "", "15/12 – Dúvida levada ao RH"], ["INT-22", "TalentHub", "Pré-admissão", "Criando proxy", "Automática", "Fornecedor → SF", "API REST", "", "", "", "", "", "16/12 – Proxy em configuração"], ["INT-23", "AprendaJá", "Cadastro e desligamento de usuários", "Concluído", "Automática", "SF → Fornecedor", "SFTP – CSV", 24, 20, "", "", "", "28/11 – Em produção"], ["INT-24", "Farmácia Club", "Elegibilidade ao convênio farmácia", "", "Manual", "—", "E-mail", "", "", "", "", "", "Fornecedor não tem integração; lista enviada por e-mail"]];
+const S_P=[["ID", "Integração", "Pendência", "Com quem", "Prazo", "Status", "Aberta em", "Resolvida em"], ["P-01", "INT-02", "Detalhar regras de dependentes do layout de alteração", "Consultoria", "2026-12-22", "Aberta", "2026-12-12", ""], ["P-02", "INT-03", "Aprovar estimativa de 40h", "TI cliente", "2026-12-20", "Aberta", "2026-12-15", ""], ["P-03", "INT-04", "Enviar layout do arquivo de coparticipação", "Fornecedor", "2026-12-17", "Aberta", "2026-11-28", ""], ["P-04", "INT-04", "Definir rubrica de desconto da coparticipação no ECP", "Área RH", "2026-12-23", "Aberta", "2026-12-10", ""], ["P-05", "INT-05", "Massa de teste de dependentes em homologação", "Área RH", "2026-12-12", "Resolvida", "2026-12-08", "2026-12-11"], ["P-06", "INT-07", "Validar regra de cancelamento por desligamento x por opção", "Área RH", "2026-12-21", "Aberta", "2026-12-17", ""], ["P-07", "INT-08", "Termo de aceite com o gestor de benefícios", "Área RH", "2026-12-18", "Aberta", "2026-12-17", ""], ["P-08", "INT-09", "Pasta SFTP de produção", "TI cliente", "2026-12-01", "Resolvida", "2026-11-25", "2026-12-03"], ["P-09", "INT-10", "Liberar client ID e secret de homologação", "Fornecedor", "2026-12-16", "Aberta", "2026-12-09", ""], ["P-10", "INT-10", "Liberar IP do middleware na lista do fornecedor", "Fornecedor", "2026-12-20", "Aberta", "2026-12-11", ""], ["P-11", "INT-10", "Aprovar regra de saída no firewall", "Segurança da Informação", "2026-12-22", "Aberta", "2026-12-11", ""], ["P-12", "INT-11", "Liberar regra de firewall para o SFTP", "Segurança da Informação", "2026-12-23", "Aberta", "2026-12-15", ""], ["P-13", "INT-12", "Token de produção", "Fornecedor", "2026-11-25", "Resolvida", "2026-11-20", "2026-11-24"], ["P-14", "INT-13", "Enviar WSDL e manual de integração", "Fornecedor", "2026-12-20", "Aberta", "2026-11-28", ""], ["P-15", "INT-14", "Enviar WSDL e manual de integração", "Fornecedor", "2026-12-20", "Aberta", "2026-11-28", ""], ["P-16", "INT-16", "Confirmar campos obrigatórios da API v2", "Fornecedor", "2026-12-22", "Aberta", "2026-12-15", ""], ["P-17", "INT-16", "Reaprovar estimativa com 16h de retrabalho", "TI cliente", "2026-12-23", "Aberta", "2026-12-15", ""], ["P-18", "INT-17", "Confirmar se o retorno vem por webhook ou consulta", "Fornecedor", "2026-12-22", "Aberta", "2026-12-14", ""], ["P-19", "INT-19", "Enviar chave SSH", "Fornecedor", "2026-12-19", "Aberta", "2026-12-11", ""], ["P-20", "INT-20", "Enviar credenciais OAuth 2.0 de homologação", "Fornecedor", "2026-12-20", "Aberta", "2026-12-16", ""], ["P-21", "INT-21", "Definir tratamento de marcações duplicadas", "Área RH", "2026-12-23", "Aberta", "2026-12-15", ""], ["P-22", "INT-22", "Configurar proxy no API Management", "TI cliente", "2026-12-22", "Aberta", "2026-12-16", ""]];
+const S_F=[["Fornecedor", "Categoria", "Time", "Sprint início", "Sprint fim"], ["AprendaJá", "Treinamento", "Time A", 1, 1], ["Vale Mais", "Benefícios", "Time A", 1, 2], ["SaúdeVida Planos", "Benefícios", "Time A", 3, 5], ["Seguro Vida Prime", "Benefícios", "Time A", 6, 6], ["Previ+", "Previdência", "Time A", 7, 8], ["MoveFit", "Benefícios", "Time B", 1, 1], ["OdontoBem", "Benefícios", "Time B", 2, 3], ["TalentHub", "Recrutamento", "Time B", 4, 4], ["Ponto Certo", "Ponto", "Time B", 5, 6], ["Banco Horizonte", "Banco", "Time B", 7, 8], ["Consignado Fácil", "Consignado", "Time B", 9, 9], ["Farmácia Club", "Benefícios", "", "", ""]];
 
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const num=v=>{if(v===""||v==null)return null;if(typeof v==="number")return v;const n=Number(String(v).trim().replace(",","."));return isNaN(n)?null:n};
@@ -181,73 +506,391 @@ const pct=x=>Math.round(x*100)+"%";
 const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
 const parseD=s=>{if(!s)return null;s=String(s).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m)return new Date(m[3].length==2?2000+ +m[3]:+m[3],m[2]-1,+m[1]);return null};
 const dd=d=>d?d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"—";
+const initials=s=>String(s).split(/\s+/).filter(w=>w.length>2||/^[A-Z]{2}$/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase()||String(s).slice(0,2).toUpperCase();
 
-function toObj(r){
- const man=norm(r[6]).startsWith("manual"),si=IDX[norm(r[7])];
- const o={id:r[0],forn:r[1]||"Sem fornecedor",cat:r[2]||"",proc:r[3],dir:r[4],tec:r[5],semi:norm(r[6]).startsWith("semi"),man,si:man?-1:(si??-1),stRaw:r[7],pend:(r[8]||"").trim(),own:(r[9]||"").trim(),date:parseD(r[10]),he:num(r[11]),hr:num(r[12])};
+const tbl=a=>{if(!a||a.length<2)return[];const h=a[0].map(x=>norm(x));return a.slice(1).filter(r=>r.some(v=>String(v??"").trim())).map(r=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=r[i]});return o})};
+function toObj(x,f,pl){
+ const G=k=>{const v=x[k];return v==null?"":String(v).trim()},F=k=>f&&f[k]!=null&&String(f[k]).trim()!==""?String(f[k]).trim():G(k);
+ const auto=G("automacao"),man=norm(auto).startsWith("manual"),st=G("status"),si=IDX[norm(st)];
+ const o={id:G("id"),forn:G("fornecedor")||"Sem fornecedor",cat:F("categoria"),proc:G("processo"),dir:G("direcao"),tec:G("tecnologia"),semi:norm(auto).startsWith("semi"),man,si:man?-1:(si??-1),stRaw:st,he:num(G("horas estimadas")),hr:num(G("horas realizadas")),hist:G("historico")};
  o.ph=man?"man":o.si>=0?PH(o.si):"pre";
  o.prog=!man&&o.si>=0?o.si/10:0;o.done=o.si===10;
- o.hasPend=!man&&!o.done&&!!o.pend&&!!o.own;o.late=o.hasPend&&o.date&&o.date<today;
+ const t=norm(o.tec);let rv=/soap|web service/.test(t)?2:/api/.test(t)?1:0;if(/^fornecedor/.test(norm(o.dir)))rv++;o.rar=RAR[Math.min(3,rv)];
+ o.stTxt=man?"Manual · fora do escopo":(STAGES[o.si]||o.stRaw||"Sem status");
+ o.team=F("time");o.sa=num(F("sprint inicio"));o.sb=num(F("sprint fim"));o.plan=null;
+ const mx=IDX[norm(G("etapa maxima atingida"))];o.rwTxt=G("retrabalho");o.hrw=num(G("horas de retrabalho"));
+ o.maxSi=(!man&&mx!=null&&mx>o.si)?mx:o.si;o.rework=!man&&o.si>=0&&(o.maxSi>o.si||!!o.rwTxt);
+ o.pendsAll=pl||[];
+ o.pends=(man||o.done)?[]:o.pendsAll.filter(p=>p.open).sort((a,b)=>(b.late-a.late)||((a.date||9e15)-(b.date||9e15)));
+ o.hasPend=o.pends.length>0;o.late=o.pends.some(p=>p.late);
+ const p0=o.pends[0];o.pend=p0?p0.pend:"";o.own=p0?p0.own:"";o.date=p0?p0.date:null;
  return o;
 }
-let rows=SAMPLE.map(toObj),isSample=true,filt="all",openId=null;
+function build(I,P,Fo){
+ const fm={};Fo.forEach(f=>{const k=norm(f.fornecedor);if(k)fm[k]=f});
+ const pm={};P.forEach(p=>{const id=String(p["integracao"]??"").trim();if(!id)return;const date=parseD(p.prazo),open=norm(p.status)!=="resolvida"&&!String(p["resolvida em"]??"").trim();
+  (pm[id]=pm[id]||[]).push({id:String(p.id??""),pend:String(p["pendencia"]??"").trim(),own:String(p["com quem"]??"").trim()||"Sem responsável",date,open,late:open&&!!date&&date<today})});
+ return I.filter(x=>String(x.id??"").trim()).map(x=>toObj(x,fm[norm(x.fornecedor)],pm[String(x.id).trim()]));
+}
+const sampleRows=()=>build(tbl(S_I),tbl(S_P),tbl(S_F));
+let rows=sampleRows(),isSample=true,dataMode="loading",openId=null,mode="acoes";const openDt=new Set(),openBlk=new Set();
+let CFG={start:"2026-10-19",weeks:3};try{const c=JSON.parse(localStorage.getItem("painelSprint")||"null");if(c&&c.start&&c.weeks)CFG=c}catch(e){}
+const sprintStart=n=>{const d=parseD(CFG.start);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+(n-1)*CFG.weeks*7)};
+function planAll(){
+ const vp={};rows.forEach(r=>{if(r.team&&r.sa&&!vp[r.forn])vp[r.forn]={team:r.team,sa:r.sa,sb:r.sb||r.sa}});
+ rows.forEach(r=>{const v=vp[r.forn];r.plan=null;r.vplan=v||null;if(!v||r.man||r.si<0)return;
+  r.ps=sprintStart(v.sa);r.pe=sprintStart(v.sb+1);
+  const el=Math.min(Math.max((today-r.ps)/(r.pe-r.ps),0),1);r.exp=el*10;const gap=r.exp-r.si;
+  r.plan=r.done?{k:"done",t:"Concluída"}:(today>=r.pe||gap>2)?{k:"late",t:"Atrasada no plano"}:gap>0.5?{k:"risk",t:"Em risco"}:{k:"ok",t:"No prazo"};
+  if(r.rework&&(r.plan.k==="late"||r.plan.k==="risk")){r.plan.rw=true;r.plan.t+=" por retrabalho"}});
+}
+try{const m=localStorage.getItem("painelModo");if(m==="pct"||m==="acoes")mode=m}catch(e){}
+const frac=(a,b)=>mode==="pct"?(b?pct(a/b):"—"):`${a}/${b}`;
+const progTxt=u=>mode==="pct"?` · ${pct(u.p)}`:"";
 const $=i=>document.getElementById(i);
+const cv=r=>r.ph==="man"?"--c:var(--line);--c2:var(--pre2);":`--c:var(--${r.ph});--c2:var(--${r.ph}2);`;
+const vendors=()=>{const g=new Map();rows.forEach(r=>{if(!g.has(r.forn))g.set(r.forn,[]);g.get(r.forn).push(r)});return[...g].map(([f,its],i)=>{const sc=its.filter(r=>!r.man);return{f,its,sc,cat:its[0].cat,col:UC[i%UC.length],n:sc.length,d:sc.filter(r=>r.done).length,p:sc.length?sc.reduce((a,r)=>a+r.prog,0)/sc.length:0}})};
+const rwBox=r=>r.rework?`<div class="rwb"><b>↩ Retrabalho</b>${r.rwTxt?`<span>${esc(r.rwTxt)}</span>`:""}<span>Já tinha chegado em: ${esc(STAGES[r.maxSi])}${r.hrw?` · ${fmt(r.hrw)} h de retrabalho`:""}</span></div>`:"";
+const pendList=(r,btn)=>r.pends.map(p=>`<div class="pend pendrow"><span>Com ${esc(p.own)}: ${esc(p.pend)} · ${p.late?"atrasada desde":"até"} ${dd(p.date)}</span>${btn?`<span data-w><button class="ib" data-act="res-pend" data-id="${esc(p.id)}">✓ Resolver</button><button class="ib" data-act="edit-pend" data-id="${esc(p.id)}">Editar</button></span>`:""}</div>`).join("");
+const histBox=r=>{const h=String(r.hist||"").split(/\n|;\s(?=\d{2}\/\d{2})/).map(x=>x.trim()).filter(Boolean);return h.length?`<details class="hist"><summary>Histórico (${h.length})</summary><ol>${h.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""};
+const actBar=r=>r.man?"":`<div class="ia" data-w>${r.si>=0&&r.si<10?`<button class="ib p" data-act="next-st" data-id="${esc(r.id)}">Avançar para: ${esc(SHORT[r.si+1])}</button>`:""}<button class="ib" data-act="new-pend" data-id="${esc(r.id)}">+ Pendência</button><button class="ib" data-act="edit-int" data-id="${esc(r.id)}">Editar integração</button></div>`;
+const pendTxt=r=>`${r.pends.length} pendência${r.pends.length>1?"s":""}${r.late?" · atrasada":""}`;
+const detail=(r,full)=>(r.man||r.si<0)?`${full?`<div class="ia" data-w><button class="ib" data-act="edit-int" data-id="${esc(r.id)}">Editar integração</button></div>`:""}<p class="hint">${r.man?"Processo manual, fora do escopo de integração.":"Status não reconhecido: escolha uma das 11 etapas."}</p>`:`${full?actBar(r):""}${rwBox(r)}${pendList(r,full)}<dl class="kv"><dt>Etapa</dt><dd>${r.si+1} de 11 · ${esc(STAGES[r.si]||"")}</dd><dt>Direção</dt><dd>${esc(r.dir)}</dd><dt>Tecnologia</dt><dd>${esc(r.tec)}</dd><dt>Automação</dt><dd>${r.semi?"Semiautomática":"Automática"}</dd><dt>Horas</dt><dd>${r.he!=null?`${fmt(r.hr)} de ${fmt(r.he)} h`:"Sem estimativa"}</dd></dl>${full?histBox(r):""}`;
 
 function hero(){
  const sc=rows.filter(r=>!r.man),T=sc.length||1,avg=sc.reduce((a,r)=>a+r.prog,0)/T;
- const done=sc.filter(r=>r.done).length,pend=sc.filter(r=>r.hasPend).length,late=sc.filter(r=>r.late).length;
- $("arc").style.strokeDashoffset=314.16*(1-avg);$("ringpct").textContent=pct(avg);
+ const done=sc.filter(r=>r.done).length,pend=sc.reduce((a,r)=>a+r.pends.length,0),late=sc.reduce((a,r)=>a+r.pends.filter(p=>p.late).length,0);
+ const ra=mode==="pct"?avg:(done/T);$("arc").style.strokeDashoffset=314.16*(1-ra);$("ringpct").textContent=mode==="pct"?pct(avg):`${done}/${sc.length}`;$("ringpct").style.fontSize=mode==="pct"?"":"20px";
  $("title").textContent=`${done} de ${sc.length} integrações concluídas`;
- $("sub").textContent=`${new Set(sc.map(r=>r.forn)).size} fornecedores · `+(isSample?"dados fictícios":"seus dados");
- const c=p=>sc.filter(r=>r.ph===p).length;
- $("chips").innerHTML=`<span class="chip"><i style="--c:var(--dev)"></i>${c("dev")} em desenvolvimento</span><span class="chip"><i style="--c:var(--red)"></i>${pend} pendências</span>`+(late?`<span class="chip hot">${late} atrasada${late>1?"s":""}</span>`:"");
+ $("sub").textContent=`${new Set(sc.map(r=>r.forn)).size} fornecedores · `+(dataMode==="live"?"dados salvos":dataMode==="loading"?"carregando…":"dados de exemplo (modo demonstração)");
+ $("chips").innerHTML=`<span class="chip"><i style="--c:var(--dev)"></i>${sc.filter(r=>r.ph==="dev").length} em desenvolvimento</span><span class="chip"><i style="--c:var(--red)"></i>${pend} pendências</span>`+(()=>{const n=sc.filter(r=>r.rework).length;return n?`<span class="chip" style="border-color:var(--spec);color:var(--spec2)">↩ ${n} em retrabalho</span>`:""})()+(late?`<span class="chip hot">${late} pendência${late>1?"s":""} vencida${late>1?"s":""}</span>`:"")+(()=>{const pl=sc.filter(r=>r.plan&&r.plan.k==="late").length;return pl?`<a class="chip hot" href="#tempo" style="text-decoration:none">${pl} atrasada${pl>1?"s":""} no plano</a>`:""})();
 }
-function units(){
- const pass=r=>filt==="all"||(filt==="pend"&&r.hasPend)||(filt==="late"&&r.late)||(filt==="done"&&r.done);
- const g={};rows.forEach(r=>(g[r.forn]=g[r.forn]||[]).push(r));
- const L=Object.entries(g).map(([f,its])=>{const sc=its.filter(r=>!r.man);return{f,its:its.filter(pass),cat:its[0].cat,n:sc.length,d:sc.filter(r=>r.done).length,p:sc.length?sc.reduce((a,r)=>a+r.prog,0)/sc.length:0}}).filter(u=>u.its.length);
- if(!L.length){$("units").innerHTML=`<p class="none">Nada por aqui.</p>`;return}
- $("units").innerHTML=L.map((u,ui)=>{const [c1,c2]=UC[ui%UC.length];
-  return`<section class="unit"><div class="ub" style="--u:${c1};--u2:${c2}"><div class="r"><h2>${esc(u.f)}</h2><small>${esc(u.cat)}</small></div><div class="ubar" role="img" aria-label="${pct(u.p)}"><i style="width:${u.p*100}%"></i></div><small>${u.d} de ${u.n} concluída${u.n===1?"":"s"} · ${pct(u.p)}</small></div><div class="path">${u.its.map((r,i)=>step(r,XS[i%XS.length])).join("")}</div></section>`}).join("");
-}
-function step(r,x){
- const k=r.ph,cv=k==="man"?"":`--c:var(--${k});--c2:var(--${k}2);`;
- const stTxt=r.man?"Manual · fora do escopo":(STAGES[r.si]||r.stRaw||"Sem status");
- const open=openId===r.id;
- const sub=r.man?`<span>${esc(stTxt)}</span>`:`<span class="c">${esc(stTxt)}</span>`+(r.hasPend?`<span style="color:var(--red)">${r.late?"Atrasado":"Pendente"} · com ${esc(r.own)}</span>`:"");
- const bub=r.man?"":`<div class="bub" ${open?"":"hidden"}><div><div class="dots" role="img" aria-label="Etapa ${r.si+1} de 11">${STAGES.map((_,i)=>`<i class="${i<=r.si?"on":""}"></i>`).join("")}</div><span class="mute" style="font-size:13px">Etapa ${r.si+1} de 11 · ${PHN[k]}</span></div>${r.hasPend?`<div class="pend">Com ${esc(r.own)}: ${esc(r.pend)} · ${r.late?"atrasado desde":"até"} ${dd(r.date)}</div>`:""}<dl><dt>Direção</dt><dd>${esc(r.dir)}</dd><dt>Tecnologia</dt><dd>${esc(r.tec)}</dd><dt>Automação</dt><dd>${r.semi?"Semiautomática":"Automática"}</dd><dt>Horas</dt><dd>${r.he!=null?`${fmt(r.hr)} de ${fmt(r.he)} h`:"Sem estimativa"}</dd></dl></div>`;
- return`<div class="step it${r.man?" manual":""}" style="--x:${x}px;${cv}"><button class="node${r.man?" man":""}${r.hasPend||(!r.done&&!r.man&&r.si>=5)?" cur":""}" data-id="${esc(r.id)}" aria-expanded="${open}" aria-label="${esc(r.proc)}: ${esc(stTxt)}">${ICON[k]}${r.hasPend?`<span class="badge">!</span>`:""}</button><div class="lbl"><b>${esc(r.proc)}</b>${sub}</div>${bub}</div>`;
-}
-function who(){
- const p=rows.filter(r=>r.hasPend),g={};p.forEach(r=>(g[r.own]=g[r.own]||[]).push(r));
- const L=Object.entries(g).sort((a,b)=>b[1].length-a[1].length),mx=Math.max(1,...L.map(x=>x[1].length));
- $("who").innerHTML=L.length?L.map(([o,its])=>`<div><span>${esc(o)} <em>${its.filter(r=>r.late).length?`· ${its.filter(r=>r.late).length} atrasada(s)`:""}</em></span><b>${its.length}</b><span class="wb"><i style="width:${its.length/mx*100}%"></i></span></div>`).join(""):`<p class="mute">Ninguém devendo nada.</p>`;
-}
-function hrs(){
- const sc=rows.filter(r=>!r.man);const he=sc.reduce((a,r)=>a+(r.he||0),0),hr=sc.reduce((a,r)=>a+(r.hr||0),0),no=sc.filter(r=>r.he==null).length;
- $("hrs").innerHTML=`<div class="hrsbig"><b>${fmt(hr)} h</b><span>de ${fmt(he)} h estimadas</span></div><div class="hb"><i style="width:${he?Math.min(1,hr/he)*100:0}%"></i></div><span class="mute" style="font-size:15px">${no} integraç${no===1?"ão":"ões"} ainda sem estimativa.</span>`;
-}
-function all(){hero();units();who();hrs()}
 
-document.querySelector(".fl").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;filt=b.dataset.f;document.querySelectorAll(".fl button").forEach(x=>x.setAttribute("aria-pressed",x===b));openId=null;units()});
-$("units").addEventListener("click",e=>{const b=e.target.closest(".node");if(!b||b.classList.contains("man"))return;const id=b.dataset.id;openId=openId===id?null:id;
- document.querySelectorAll(".node").forEach(n=>{const o=n.dataset.id===openId;n.setAttribute("aria-expanded",o);const bub=n.parentElement.querySelector(".bub");if(bub)bub.hidden=!o})});
-
-function parseTSV(t){
- const out=[];let row=[],cell="",q=false;
- for(let i=0;i<t.length;i++){const c=t[i];
-  if(q){if(c=='"'){if(t[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
-  else if(c=='"'&&cell==="")q=true;else if(c=="\t"){row.push(cell);cell=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(cell);out.push(row);row=[];cell=""}else cell+=c}
- if(cell||row.length){row.push(cell);out.push(row)}
- return out.filter(r=>r.some(x=>x.trim()));
+/* 1 trilha */
+const XS=[0,40,80,40];
+function vTrilha(){
+ $("v-trilha").innerHTML=vendors().map(u=>`<section class="unit"><div class="ub" style="--u:${u.col[0]};--u2:${u.col[1]}"><div class="r"><h2>${esc(u.f)}</h2><small>${esc(u.cat)}</small></div><div class="ubar"><i style="width:${u.p*100}%"></i></div><small>${u.d} de ${u.n} concluída${u.n===1?"":"s"}${progTxt(u)}</small></div><div class="path">${u.its.map((r,i)=>`<div class="step${r.man?" manual":""}" style="--x:${XS[i%4]}px;${cv(r)}"><button class="node${r.man?" man":""}${r.hasPend||(!r.done&&!r.man&&r.si>=5)?" cur":""}" data-id="${esc(r.id)}" aria-expanded="false" aria-label="${esc(r.proc)}: ${esc(r.stTxt)}">${ICON[r.ph]}${r.hasPend?'<span class="badge">!</span>':""}</button><div class="lbl"><b>${esc(r.proc)}</b><span class="${r.man?"":"c"}">${esc(r.stTxt)}</span>${r.rework?`<span style="color:var(--spec2)">↩ Retrabalho: voltou de ${esc(SHORT[r.maxSi])}</span>`:""}${r.hasPend?`<span class="red">${pendTxt(r)}</span>`:""}</div>${r.man?"":`<div class="bub" hidden><div class="dots">${STAGES.map((_,i)=>`<i class="${i<=r.si?"on":""}"></i>`).join("")}</div>${detail(r)}</div>`}</div>`).join("")}</div></section>`).join("");
 }
-const rowsFrom=s=>{const g=parseTSV(s),h=g.findIndex(r=>/^id$/i.test((r[0]||"").trim())&&/fornecedor/i.test(r[1]||""));return(h>=0?g.slice(h+1):g).filter(r=>r.length>=4&&r[0].trim()).map(r=>toObj(r.map(x=>x.trim())))};
-$("load").addEventListener("click",()=>{const d=rowsFrom($("ta").value);if(!d.length){$("msg").textContent="Não encontrei linhas. Copie com o cabeçalho (ID, Fornecedor…).";return}
- rows=d;isSample=false;openId=null;try{localStorage.setItem("painelInteg",$("ta").value)}catch(e){}
- const bad=d.filter(r=>!r.man&&r.si<0).map(r=>r.id);$("msg").textContent=`${d.length} processos carregados.`+(bad.length?` Status fora das 11 etapas: ${bad.join(", ")}.`:"");all();window.scrollTo({top:0,behavior:"smooth"})});
-$("reset").addEventListener("click",()=>{rows=SAMPLE.map(toObj);isSample=true;$("ta").value="";try{localStorage.removeItem("painelInteg")}catch(e){}$("msg").textContent="Exemplo restaurado.";all()});
-try{const s=localStorage.getItem("painelInteg");if(s){const d=rowsFrom(s);if(d.length){rows=d;isSample=false;$("ta").value=s}}}catch(e){}
-all();
+/* 2 álbum */
+function vAlbum(){
+ const sc=rows.filter(r=>!r.man),got=sc.filter(r=>r.done).length;let n=0;
+ $("v-album").innerHTML=`<div class="albtot"><b>${got} de ${sc.length}</b><span class="mute">figurinhas coladas</span><span class="tb"><i style="width:${sc.length?got/sc.length*100:0}%"></i></span></div>`+vendors().map(u=>`<section class="page" style="--u:${u.col[0]};--u2:${u.col[1]}"><header><h2>${esc(u.f)}</h2><span class="mute" style="font-size:14px">${u.d} de ${u.n} coladas</span></header><div class="stks">${u.its.map(r=>{n++;return`<div class="stk${r.done?" got":""}${r.man?" man":""}" title="${esc(r.stTxt)}">${!r.done&&!r.man?`<span class="fill" style="--p:${r.prog*100}%"></span>`:""}<span class="no">#${String(n).padStart(2,"0")}</span>${r.hasPend?'<span class="bd">!</span>':""}<span class="ic">${ICON[r.done?"done":r.man?"man":r.ph]}</span><span class="nm">${esc(r.proc)}</span><span class="st">${r.done?"Colada":r.man?"Fora do álbum (manual)":"Falta: "+esc(SHORT[r.si]||r.stRaw||"?")}${r.rework?" · ↩ voltou":""}</span></div>`}).join("")}</div></section>`).join("");
+}
+/* combinada */
+function sumRow(its){
+ const sc=its.filter(r=>!r.man&&r.si>=0),n=sc.length;
+ return`<div class="lr sum"><div class="lab">Entregues<small>${mode==="pct"?"% que já passou da etapa":"quantas já passaram da etapa"}</small></div>${STAGES.map((_,i)=>{const k=PH(i),c=i===10?sc.filter(r=>r.done).length:sc.filter(r=>r.si>i).length;return`<div class="cv" style="--k:var(--${k});--k2:var(--${k}2)"><span class="${n&&c===n?"full":c===0?"zero":""}" title="${esc(STAGES[i])}: ${c} de ${n}">${frac(c,n)}</span></div>`}).join("")}</div>`;
+}
+const hdrRows=()=>`<div class="lr hdr"><div class="lab">Fase</div>${PHG.map(([k,a,b])=>`<div class="hd2 ph" style="grid-column:span ${b-a+1};--k:var(--${k});--k2:var(--${k}2)">${PHN[k]}</div>`).join("")}</div><div class="lr hdr"><div class="lab">Etapa</div>${ABBR.map(a=>`<div class="hd2">${esc(a)}</div>`).join("")}</div>`;
+function vComb(){
+ const sc=rows.filter(r=>!r.man),pa=sc.filter(r=>r.hasPend),la=pa.filter(r=>r.late).length;
+ const ov=`<section class="blk ov"><header class="bh"><div class="bt"><h2>Todas as integrações</h2><small>${sc.length} integrações · ${new Set(sc.map(r=>r.forn)).size} fornecedores · ${pa.length} pendências${la?` (${la} atrasada${la>1?"s":""})`:""}</small></div></header><div class="lines"><div class="lg2">${hdrRows()}${sumRow(rows)}</div></div></section>`;
+ if(!rows.length){$("v-combinada").innerHTML=`<div class="empty"><h2>Nenhuma integração cadastrada</h2><p>${dataMode==="live"?"Comece cadastrando um fornecedor e as integrações dele, ou importe os três arquivos JSON pelo menu ao lado.":"Sem dados para mostrar."}</p><span class="ia" data-w><button class="btn" data-act="new-forn">+ Fornecedor</button></span></div>`;return}
+ $("v-combinada").innerHTML=ov+vendors().map(u=>{
+  const pend=u.its.flatMap(r=>r.pends.map(p=>({...p,proc:r.proc}))).sort((a,b)=>(b.late-a.late)||((a.date||9e15)-(b.date||9e15)));
+    const sk=(r,i,extra="")=>{const c=OCL[norm(r.own)]||OCL._;return`<div class="sk${r.late?" late":""}" style="--o1:${c[0]};--o2:${c[1]};--rot:${[-3,2,-1.5,2.5][i%4]}deg;--i:${i}"${extra}><b>Com ${esc(r.own)}</b><p>${esc(r.pend)}</p><span>${esc(r.proc)} · ${r.late?"atrasada desde ":"até "}${dd(r.date)}</span>${extra?"":`<button class="ib" data-w data-act="res-pend" data-id="${esc(r.id)}">✓ Resolver</button>`}</div>`};
+  const lt=pend.filter(r=>r.late).length;
+  const sks=pend.length?`<button class="skst" style="--u2:${u.col[1]}" aria-expanded="${openBlk.has(u.f)}" aria-label="${pend.length} pendência${pend.length>1?"s":""} de ${esc(u.f)}: toque para virar">${[...Array(Math.min(3,pend.length)).keys()].reverse().map(i=>`<span class="skb${i===0?" top":""}" style="--i:${i};--rot:${[-3,2,-1.5][i]}deg" aria-hidden="true">${i===0?`<b>${pend.length}</b><span>pendência${pend.length>1?"s":""}</span>${lt?`<em>${lt} atrasada${lt>1?"s":""}</em>`:""}`:""}</span>`).join("")}</button>`:`<span class="ok">Sem pendências</span>`;
+  const skall=pend.length?`<div class="skall">${pend.map((r,i)=>sk(r,i)).join("")}</div>`:"";
+  const hdr=hdrRows()+sumRow(u.its);
+  const rowsH=u.its.map(r=>{
+   const cells=STAGES.map((_,i)=>{const k=PH(i),st=`--k:var(--${k});--k2:var(--${k}2)`;
+    if(r.rework&&i>r.si&&i<=r.maxSi)return`<div class="cl gh" style="${st}">${i===r.maxSi?`<span class="gst" title="Já tinha chegado aqui">${ICON[k]}</span>`:"<i></i>"}</div>`;
+    if(r.man||r.si<0||i>r.si)return`<div class="cl"><i></i></div>`;
+    if(i<r.si)return`<div class="cl past" style="${st}"><i></i></div>`;
+    return`<div class="cl cur${i===10?" end":""}" style="${st}"><button class="nd" data-id="${esc(r.id)}" aria-expanded="${openDt.has(r.id)}" aria-label="${esc(r.proc)}: ${esc(r.stTxt)}">${ICON[k]}${r.hasPend?'<span class="badge">!</span>':""}</button></div>`}).join("");
+   return`<div class="lr${r.man?" m":""}" data-row="${esc(r.id)}"><div class="lab"><button class="lbt" data-act="toggle-dt" data-id="${esc(r.id)}">${esc(r.proc)}</button><small>${esc(r.tec)} · ${esc(r.man?"Manual, fora do escopo":(SHORT[r.si]||r.stRaw||"Sem status"))}</small>${r.rework?`<span class="rwl">↩ Voltou de ${esc(SHORT[r.maxSi])}</span>`:""}${r.hasPend?`<span class="red">${pendTxt(r)}</span>`:""}</div>${cells}</div>${`<div class="dt" data-for="${esc(r.id)}" ${openDt.has(r.id)?"":"hidden"}>${r.man||r.si<0?"":`<div class="dots" style="--c:var(--${r.ph})">${STAGES.map((_,i)=>`<i class="${i<=r.si?"on":""}"></i>`).join("")}</div>`}${detail(r,true)}</div>`}`}).join("");
+  return`<section class="blk${openBlk.has(u.f)?" open":""}" data-f="${esc(u.f)}"><header class="bh" style="--u:${u.col[0]}"><div class="bt"><h2>${esc(u.f)}</h2><small>${esc(u.cat)} · ${u.n} integraç${u.n===1?"ão":"ões"} · ${u.d} concluída${u.d===1?"":"s"}${progTxt(u)}</small><span class="bhb" data-w><button data-act="edit-forn" data-f="${esc(u.f)}">Editar fornecedor</button><button data-act="new-int" data-f="${esc(u.f)}">+ Integração</button></span></div><div class="skw">${sks}</div></header>${skall}<div class="lines"><div class="lg2">${hdr}${rowsH}</div></div></section>`}).join("");
+}
+/* kanban */
+function vKanban(){
+ const card=(r,c)=>`<button class="kc" style="--u:${c[0]};--u2:${c[1]}" aria-label="${esc(r.proc)}. Toque para virar."><span class="kin"><span class="kf"><b>${esc(r.proc)}</b><span class="row">${r.plan&&r.plan.k!=="done"?`<span class="plc ${r.plan.k}">${esc(r.plan.k==="late"?"Atrasada":r.plan.t)}</span>`:""}${r.hasPend?`<span class="pch${r.late?" lt":""}">! ${r.pends.length} pendência${r.pends.length>1?"s":""}</span>`:""}${r.rework?`<span class="rwc">↩ Retrabalho</span>`:""}</span></span><span class="kf bk" aria-hidden="true"><b>${esc(r.proc)}</b><span class="mute" style="font-size:13px">${esc(STAGES[r.si])}</span>${rwBox(r)}${r.hasPend?pendList(r):'<span class="mute" style="font-size:14px">Sem pendências</span>'}<dl class="kv"><dt>Tecnologia</dt><dd>${esc(r.tec)}</dd><dt>Horas</dt><dd>${r.he!=null?`${fmt(r.hr)} de ${fmt(r.he)} h`:"Sem estimativa"}</dd>${r.vplan?`<dt>Plano</dt><dd>${esc(r.vplan.team)} · S${r.vplan.sa}${r.vplan.sb>r.vplan.sa?"–S"+r.vplan.sb:""}</dd>`:""}</dl></span></span></button>`;
+ $("v-kanban").innerHTML=vendors().map(u=>{const L=u.its.filter(r=>!r.man&&r.si>=0),man=u.its.filter(r=>r.man).length,pend=L.filter(r=>r.hasPend).length,vp=L[0]&&L[0].vplan;
+  return`<section class="kbv"><header class="bh" style="--u:${u.col[0]}"><div class="bt"><h2>${esc(u.f)}</h2><small>${esc(u.cat)} · ${u.n} integraç${u.n===1?"ão":"ões"} · ${u.d} concluída${u.d===1?"":"s"}${pend?` · ${pend} com pendência`:""}${man?` · ${man} manual fora do escopo`:""}${vp?` · ${esc(vp.team)}, S${vp.sa}${vp.sb>vp.sa?"–S"+vp.sb:""}`:""}</small></div></header><div class="kbs"><div class="kb11">${PHG.map(([k,a,b])=>`<div class="kph" style="grid-column:span ${b-a+1};--k:var(--${k});--k2:var(--${k}2)">${PHN[k]}</div>`).join("")}${STAGES.map((_,i)=>{const k=PH(i),its=L.filter(r=>r.si===i);
+   return`<section class="kcol${its.length?"":" e"}"><header style="--k:var(--${k});--k2:var(--${k}2)"><h3>${esc(SHORT[i])}</h3><small>${its.length}</small></header>${its.map(r=>card(r,u.col)).join("")}</section>`}).join("")}</div></div></section>`}).join("");
+}
+/* linha do tempo */
+let tlOpen=null;
+function vTempo(){
+ const P=rows.filter(r=>r.plan);
+ const cfg=`<div class="cfg"><label>Início da sprint 1 <input type="date" id="cfgStart" value="${esc(CFG.start)}"></label><label>Duração da sprint <input type="number" id="cfgWeeks" min="1" max="8" value="${esc(CFG.weeks)}"> semanas</label></div>`;
+ if(!P.length){$("v-tempo").innerHTML=cfg+`<div class="ans"><h2>Sem planejamento</h2><p>Preencha as colunas Time, Sprint início e Sprint fim para ver se estamos atrasados.</p></div>`;return}
+ const cnt=k=>P.filter(r=>r.plan.k===k).length,late=cnt("late"),risk=cnt("risk");
+ const S=P.filter(r=>r.ps<=today),should=S.reduce((a,r)=>a+Math.floor(r.exp+1e-9),0),have=S.reduce((a,r)=>a+r.si,0),diff=should-have;
+ const vs=vendors().filter(u=>u.its.some(r=>r.plan));
+ const sev={late:0,risk:1,ok:2,done:3};
+ const V=vs.map(u=>{const its=u.its.filter(r=>r.plan),w=its.reduce((m,r)=>sev[r.plan.k]<sev[m]?r.plan.k:m,"done"),vp=its[0].vplan;return{u,its,w,vp,dn:its.filter(r=>r.done).length}});
+ const lateV=V.filter(v=>v.w==="late").map(v=>v.u.f),lrw=P.filter(r=>r.plan.k==="late"&&r.plan.rw).length,rwAll=P.filter(r=>r.rework),hrwT=rwAll.reduce((a,r)=>a+(r.hrw||0),0);
+ const teams=[...new Set(V.map(v=>v.vp.team))].sort();
+ const nS=Math.max(...V.map(v=>v.vp.sb));
+ const end=sprintStart(nS+1),s1=sprintStart(1);
+ let cur=0;for(let i=1;i<=nS;i++)if(today>=sprintStart(i)&&today<sprintStart(i+1))cur=i;
+ const tpos=today<s1?null:today>=end?null:(today-s1)/(end-s1);
+ const WN={late:"Atrasado",risk:"Em risco",ok:"No prazo",done:"Concluído"};
+ const blocks=teams.map((t,ti)=>V.filter(v=>v.vp.team===t).map(v=>`<button class="vb ${v.w}${tlOpen===v.u.f?" on":""}" data-f="${esc(v.u.f)}" style="grid-row:${ti+2};grid-column:${v.vp.sa+1}/${v.vp.sb+2};--u:${v.u.col[0]};--u2:${v.u.col[1]}" aria-expanded="${tlOpen===v.u.f}"><b>${esc(v.u.f)}</b><span>${v.dn}/${v.its.length} concluídas</span><span class="plc ${v.w}">${WN[v.w]}</span><span class="vd">${v.its.map(r=>`<i class="${r.plan.k}" title="${esc(r.proc)}: ${esc(r.plan.t)}"></i>`).join("")}</span></button>`).join("")).join("");
+ const op=V.find(v=>v.u.f===tlOpen);
+ const det=op?`<div class="vdet"><header><h3>${esc(op.u.f)}</h3><span class="mute">Toque numa integração para abrir na visão combinada · ${esc(op.vp.team)} · S${op.vp.sa}${op.vp.sb>op.vp.sa?"–S"+op.vp.sb:""} · ${dd(sprintStart(op.vp.sa))} a ${dd(new Date(sprintStart(op.vp.sb+1)-864e5))}</span></header>${op.its.map(r=>`<button class="vr" data-id="${esc(r.id)}" aria-label="Ver ${esc(r.proc)} na visão combinada"><b>${esc(r.proc)}${r.rework?` <span class="rwc">↩ voltou de ${esc(SHORT[r.maxSi])}</span>`:""}</b><span>Está em: ${esc(SHORT[r.si])}</span><span>${r.done?"":"Deveria estar em: "+esc(SHORT[Math.min(10,Math.floor(r.exp))])}</span><span class="plc ${r.plan.k}">${esc(r.plan.t)}</span><span class="go" aria-hidden="true">›</span></button>`).join("")}</div>`:"";
+ $("v-tempo").innerHTML=cfg+`<div class="ans"><h2>${late?`Sim: <em>${late} integraç${late>1?"ões":"ão"}</em> atrasada${late>1?"s":""} no plano`:`<em class="ok">Não</em>: tudo dentro do plano`}${risk?`, ${risk} em risco`:""}</h2>
+ <p>${cur?`Estamos na <b>sprint ${cur}</b> (${dd(sprintStart(cur))} a ${dd(new Date(sprintStart(cur+1)-864e5))}). `:""}Nos fornecedores que já começaram pelo plano, hoje deveríamos ter <b>${should} etapas entregues</b>; temos <b>${have}</b>${diff>0?` (<b>${diff} a menos</b>)`:diff<0?` (${-diff} a mais)`:""}.${lateV.length?` Atrasos em: <b>${lateV.map(esc).join(", ")}</b>.`:""}${rwAll.length?` <b>${rwAll.length} integraç${rwAll.length>1?"ões":"ão"} voltaram</b> por mudança do fornecedor${lrw?` (${lrw} delas já atrasada${lrw>1?"s":""} por isso)`:""}${hrwT?`, somando <b>${fmt(hrwT)} h de retrabalho</b>`:""}.`:""}</p>
+ <div class="row"><span class="plc late">${late} atrasada${late===1?"":"s"}</span><span class="plc risk">${risk} em risco</span><span class="plc ok">${cnt("ok")} no prazo</span><span class="plc done">${cnt("done")} concluída${cnt("done")===1?"":"s"}</span>${rwAll.length?`<span class="rwc">↩ ${rwAll.length} em retrabalho</span>`:""}</div></div>
+ <div class="tl"><div class="tls"><div class="sg" style="--n:${nS};min-width:${130+nS*120}px">
+  <div class="sh lane">Time</div>${[...Array(nS).keys()].map(i=>`<div class="sh${i+1===cur?" cur":""}"><b>S${i+1}</b><span>${dd(sprintStart(i+1))}</span></div>`).join("")}
+  ${teams.map((t,ti)=>`<div class="lane" style="grid-row:${ti+2}">${esc(t)}</div>${[...Array(nS).keys()].map(i=>`<div class="cell${i+1===cur?" cur":""}" style="grid-row:${ti+2};grid-column:${i+2}"></div>`).join("")}`).join("")}
+  ${blocks}
+  ${tpos!=null?`<span class="tdy2" style="--t:${tpos}"><span>hoje</span></span>`:""}
+ </div></div><div class="tleg"><span>Cada bloco é um fornecedor nas sprints planejadas para o time. Toque num bloco para ver as integrações.</span><span class="s3">Hoje</span></div></div>${det}`;
+}
+/* 6 metrô */
+function vMetro(){
+ const L=rows.filter(r=>!r.man&&r.si>=0),cnt=STAGES.map((_,i)=>L.filter(r=>r.si===i).length),mx=Math.max(...cnt.slice(0,10));
+ $("v-metro").innerHTML=`<div class="mnav"><button id="mp" aria-label="Estações anteriores">‹</button><button id="mn" aria-label="Próximas estações">›</button><span class="mute" style="font-size:14px">Arraste para o lado para ver todas as estações</span></div><div class="metro" id="metro" tabindex="0"><div class="mline">${STAGES.map((s,i)=>{const its=L.filter(r=>r.si===i),k=PH(i);
+  return`<div class="stn" style="--c:var(--${k})"><h3>${esc(SHORT[i])}</h3><span class="dot${its.length?" has":""}">${its.length}</span>${i<10&&cnt[i]===mx&&mx>1?'<span class="gar">gargalo</span>':""}${its.map(r=>`<div class="wag${r.hasPend?" p":""}" style="--c:var(--${k})"><b>${esc(r.forn)}</b>${esc(r.proc)}</div>`).join("")}</div>`}).join("")}</div></div>`;
+ const m=$("metro"),st=d=>m.scrollBy({left:d*m.clientWidth*.8,behavior:"smooth"});
+ $("mp").onclick=()=>st(-1);$("mn").onclick=()=>st(1);
+ m.addEventListener("keydown",e=>{if(e.key==="ArrowRight")st(1);if(e.key==="ArrowLeft")st(-1)});
+}
+
+const VIEWS={combinada:vComb,kanban:vKanban,tempo:vTempo,trilha:vTrilha,album:vAlbum,metro:vMetro};
+let cur="combinada";
+let pendingFocus=null;
+function focusInt(id){
+ const row=[...document.querySelectorAll("#v-combinada .lr[data-row]")].find(x=>x.dataset.row===id);if(!row)return;
+ const b=row.querySelector(".nd"),d=[...row.parentElement.querySelectorAll(".dt")].find(x=>x.dataset.for===id);
+ if(d){d.hidden=false;openDt.add(id);b?.setAttribute("aria-expanded","true")}
+ row.classList.remove("hl");void row.offsetWidth;row.classList.add("hl");
+ row.scrollIntoView?.({behavior:"smooth",block:"center"});
+ const lines=row.closest(".lines"),cell=row.querySelector(".cl.cur");if(lines&&cell)lines.scrollLeft=Math.max(0,cell.offsetLeft-lines.clientWidth/2);
+}
+function show(){
+ const h=location.hash.slice(1);cur=VIEWS[h]?h:"combinada";
+ Object.keys(VIEWS).forEach(k=>$("v-"+k).hidden=k!==cur);
+ document.querySelectorAll("#sel a").forEach(a=>a.getAttribute("href")==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(["kanban","trilha","album","metro"].includes(cur))$("outras").open=true;
+ $("intro").textContent=INTRO[cur];VIEWS[cur]();
+ if(cur==="combinada"&&pendingFocus){const id=pendingFocus;pendingFocus=null;requestAnimationFrame(()=>focusInt(id))}
+}
+function all(){planAll();hero();show()}
+addEventListener("hashchange",show);
+document.querySelector(".mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;mode=b.dataset.m;try{localStorage.setItem("painelModo",mode)}catch(_){}document.querySelectorAll(".mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));all()});
+document.querySelectorAll(".mode button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));
+
+$("v-combinada").addEventListener("click",e=>{if(e.target.closest("[data-act]"))return;const t=e.target.closest(".skst");if(t){const blk=t.closest(".blk");const o=!blk.classList.contains("open");blk.classList.toggle("open",o);t.setAttribute("aria-expanded",o);o?openBlk.add(blk.dataset.f):openBlk.delete(blk.dataset.f);return}
+ const b=e.target.closest(".nd");if(!b)return;toggleDt(b.dataset.id)});
+function toggleDt(id,force){const d=[...document.querySelectorAll("#v-combinada .dt")].find(x=>x.dataset.for===id);if(!d)return;const o=force??d.hidden;d.hidden=!o;o?openDt.add(id):openDt.delete(id);const b=[...document.querySelectorAll("#v-combinada .nd")].find(x=>x.dataset.id===id);if(b)b.setAttribute("aria-expanded",o)}
+$("v-tempo").addEventListener("click",e=>{const g=e.target.closest(".vr[data-id]");if(g){pendingFocus=g.dataset.id;if(location.hash==="#combinada")show();else location.hash="combinada";return}
+ const b=e.target.closest(".vb");if(!b)return;tlOpen=tlOpen===b.dataset.f?null:b.dataset.f;vTempo();const d=document.querySelector(".vdet");d?.scrollIntoView?.({behavior:"smooth",block:"nearest"})});
+$("v-tempo").addEventListener("change",e=>{if(e.target.id==="cfgStart"&&parseD(e.target.value))CFG.start=e.target.value;else if(e.target.id==="cfgWeeks"){const w=Math.round(+e.target.value);if(w>=1&&w<=8)CFG.weeks=w}else return;try{localStorage.setItem("painelSprint",JSON.stringify(CFG))}catch(_){}all()});
+$("v-kanban").addEventListener("click",e=>{const c=e.target.closest(".kc");if(!c)return;const o=c.classList.toggle("fl");c.classList.remove("anim");void c.offsetWidth;c.classList.add("anim");const f=c.querySelectorAll(".kf");f[0].setAttribute("aria-hidden",o);f[1].setAttribute("aria-hidden",!o)});
+$("v-trilha").addEventListener("click",e=>{const b=e.target.closest(".node");if(!b||b.classList.contains("man"))return;const bub=b.parentElement.querySelector(".bub"),o=bub.hidden;
+ document.querySelectorAll("#v-trilha .bub").forEach(x=>x.hidden=true);document.querySelectorAll("#v-trilha .node").forEach(x=>x.setAttribute("aria-expanded","false"));
+ bub.hidden=!o;b.setAttribute("aria-expanded",o)});
+
+/* ===== dados: 3 coleções (fornecedores, integracoes, pendencias) ===== */
+const COL={f:"fornecedores",i:"integracoes",p:"pendencias"};
+const FIELDS={
+ f:["id","nome","categoria","time","sprintInicio","sprintFim"],
+ i:["id","fornecedor","processo","status","automacao","direcao","tecnologia","horasEstimadas","horasRealizadas","etapaMaxima","retrabalho","horasRetrabalho","historico"],
+ p:["id","integracao","pendencia","comQuem","prazo","status","abertaEm","resolvidaEm"]};
+const NUMF=new Set(["sprintInicio","sprintFim","horasEstimadas","horasRealizadas","horasRetrabalho"]);
+const DB={f:new Map(),i:new Map(),p:new Map()};
+let dbh=null,canW=false;
+const clean=(k,o)=>{const r={};for(const f of FIELDS[k]){let v=o[f];if(v==null||v===""){r[f]=null;continue}if(NUMF.has(f)){const n=Number(String(v).replace(",","."));r[f]=isNaN(n)?null:n}else r[f]=String(v).slice(0,4000)}return r};
+const fToRow=d=>({fornecedor:d.nome,categoria:d.categoria,time:d.time,"sprint inicio":d.sprintInicio,"sprint fim":d.sprintFim});
+const iToRow=d=>({id:d.id,fornecedor:d.fornecedor,processo:d.processo,status:d.status,automacao:d.automacao,direcao:d.direcao,tecnologia:d.tecnologia,"horas estimadas":d.horasEstimadas,"horas realizadas":d.horasRealizadas,"etapa maxima atingida":d.etapaMaxima,retrabalho:d.retrabalho,"horas de retrabalho":d.horasRetrabalho,historico:d.historico});
+const pToRow=d=>({id:d.id,integracao:d.integracao,pendencia:d.pendencia,"com quem":d.comQuem,prazo:d.prazo,status:d.status,"aberta em":d.abertaEm,"resolvida em":d.resolvidaEm});
+const byId=(a,b)=>String(a.id).localeCompare(String(b.id),"pt-BR",{numeric:true});
+function sampleDocs(){
+ const I=tbl(S_I).map(x=>clean("i",{id:x.id,fornecedor:x.fornecedor,processo:x.processo,status:x.status,automacao:x.automacao,direcao:x.direcao,tecnologia:x.tecnologia,horasEstimadas:x["horas estimadas"],horasRealizadas:x["horas realizadas"],etapaMaxima:x["etapa maxima atingida"],retrabalho:x.retrabalho,horasRetrabalho:x["horas de retrabalho"],historico:x.historico}));
+ const P=tbl(S_P).map(x=>clean("p",{id:x.id,integracao:x.integracao,pendencia:x.pendencia,comQuem:x["com quem"],prazo:x.prazo,status:x.status,abertaEm:x["aberta em"],resolvidaEm:x["resolvida em"]}));
+ const F=tbl(S_F).map((x,i)=>clean("f",{id:"F-"+String(i+1).padStart(2,"0"),nome:x.fornecedor,categoria:x.categoria,time:x.time,sprintInicio:x["sprint inicio"],sprintFim:x["sprint fim"]}));
+ return{f:F,i:I,p:P};
+}
+function loadMaps(src){for(const k of["f","i","p"]){DB[k]=new Map(src[k].map(d=>[d.id,d]))}}
+function rebuild(){
+ rows=build([...DB.i.values()].sort(byId).map(iToRow),[...DB.p.values()].map(pToRow),[...DB.f.values()].map(fToRow));
+ all();
+}
+const todayISO=()=>{const d=today;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const ddmm=()=>today.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+const nextId=(k,prefix)=>{let m=0;for(const id of DB[k].keys()){const n=parseInt(String(id).replace(/\D/g,""),10);if(n>m)m=n}return prefix+String(m+1).padStart(2,"0")};
+const vendByName=n=>[...DB.f.values()].find(f=>norm(f.nome)===norm(n));
+function setStatusLine(){
+ const el=$("dbst");document.body.classList.toggle("ro-mode",!(dataMode==="live"&&canW));
+ el.className="dbst"+(dataMode==="live"&&canW?"":" ro");
+ el.textContent=dataMode==="live"?(canW?(window.__local?"Salvo neste navegador. Exporte os 3 JSON para guardar uma cópia ou levar para outro computador.":"Salvo neste painel e compartilhado com quem tem acesso."):"Somente leitura: você pode ver, mas não editar."):dataMode==="loading"?"Carregando os dados…":dataMode==="offline"?"Não foi possível carregar os dados salvos; mostrando o exemplo.":"Modo demonstração: dados de exemplo. Para cadastrar, abra o painel com login e permissão de edição.";
+}
+let tt=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
+async function W(fn,okMsg){
+ if(!dbh||!canW||dataMode!=="live"){toast("A edição não está disponível neste modo.");return false}
+ try{await fn();if(okMsg)toast(okMsg);return true}
+ catch(e){if(e&&e.code==="invalid_argument"&&/perm|level|write/i.test(e.message||"")){canW=false;setStatusLine();toast("Você não tem permissão para editar este painel.")}
+  else if(e&&e.code==="quota_exceeded")toast("O armazenamento do painel está cheio.");
+  else toast("Não foi possível salvar: "+((e&&(e.message||e.code))||"erro"));return false}
+}
+const put=(k,doc)=>dbh.doc(COL[k]+"/"+doc.id).set(clean(k,doc));
+const del=(k,id)=>dbh.doc(COL[k]+"/"+id).delete();
+
+/* ===== formulários ===== */
+const OWN=["Fornecedor","TI cliente","Consultoria","Área RH","Segurança da Informação"];
+const AUTO=["Automática","Semiautomática","Manual"];
+const opt=(arr,v)=>arr.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("");
+const dl=(id,arr)=>`<datalist id="${id}">${arr.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
+const uniq=f=>[...new Set([...DB.i.values()].map(f).filter(Boolean))].sort();
+let modalCtx=null;
+function openModal(title,html,ctx){$("mt").textContent=title;$("mf").innerHTML=html;modalCtx=ctx;$("mbg").hidden=false;setTimeout(()=>{const f=$("mf").querySelector("input,select,textarea");f&&f.focus()},30)}
+function closeModal(){$("mbg").hidden=true;$("mf").innerHTML="";modalCtx=null}
+const val=n=>{const e=$("mf").elements[n];return e?String(e.value).trim():""};
+const errOut=m=>{let e=$("mf").querySelector(".err");if(!e){e=document.createElement("p");e.className="err";$("mf").querySelector(".acts").before(e)}e.textContent=m};
+const acts=(delLabel)=>`<div class="acts">${delLabel?`<button type="button" class="btn del" data-act="del">${delLabel}</button>`:""}<span class="r"><button type="button" class="btn g" data-act="close">Cancelar</button><button type="submit" class="btn">Salvar</button></span></div>`;
+
+function formForn(name){
+ const f=name?vendByName(name):null;const its=f?[...DB.i.values()].filter(i=>norm(i.fornecedor)===norm(f.nome)).length:0;
+ openModal(f?"Editar fornecedor":"Novo fornecedor",`
+ <label>Nome<input name="nome" required value="${esc(f?.nome||"")}"></label>
+ <label>Categoria<input name="categoria" list="dl-cat" value="${esc(f?.categoria||"")}">${dl("dl-cat",[...new Set(["Benefícios","Banco","Ponto","Consignado","Previdência","Recrutamento","Treinamento",...[...DB.f.values()].map(x=>x.categoria).filter(Boolean)])])}</label>
+ <div class="two"><label>Time<input name="time" list="dl-time" value="${esc(f?.time||"")}">${dl("dl-time",[...new Set(["Time A","Time B",...[...DB.f.values()].map(x=>x.time).filter(Boolean)])])}</label>
+ <span></span></div>
+ <div class="two"><label>Sprint início<input name="sprintInicio" type="number" min="1" inputmode="numeric" value="${f?.sprintInicio??""}"></label><label>Sprint fim<input name="sprintFim" type="number" min="1" inputmode="numeric" value="${f?.sprintFim??""}"></label></div>
+ ${f&&its?`<p class="hint">Este fornecedor tem ${its} integraç${its>1?"ões":"ão"}. Para excluí-lo, exclua ou mova as integrações antes.</p>`:""}
+ ${acts(f&&!its?"Excluir fornecedor":"")}`,{k:"f",doc:f});
+}
+function formInt(id,fName){
+ const d=id?DB.i.get(id):null;const fn=d?.fornecedor||fName||"";
+ const forns=[...DB.f.values()].map(f=>f.nome).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const si=d?IDX[norm(d.status)]??-1:0,mx=d&&d.etapaMaxima?IDX[norm(d.etapaMaxima)]:null;
+ openModal(d?`Editar ${d.id}`:"Nova integração",`
+ <label>Fornecedor<select name="fornecedor" required>${forns.length?"":`<option value="">Cadastre um fornecedor antes</option>`}${forns.map(n=>`<option${norm(n)===norm(fn)?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+ <label>Processo<input name="processo" required placeholder="Ex.: Adesão ao plano de saúde" value="${esc(d?.processo||"")}"></label>
+ <div class="two"><label>Automação<select name="automacao">${opt(AUTO,d?.automacao||"Automática")}</select></label>
+ <label>Status<select name="status"><option value="">—</option>${opt(STAGES,d?.status||(d?"":STAGES[0]))}</select></label></div>
+ <div class="rwf" id="rwf" hidden><p class="hint">A etapa voltou. Isso fica registrado como retrabalho.</p><label>Motivo do retrabalho<input name="retrabalho" placeholder="Ex.: Fornecedor mudou a API" value="${esc(d?.retrabalho||"")}"></label><label>Horas de retrabalho<input name="horasRetrabalho" type="number" min="0" step="0.5" value="${d?.horasRetrabalho??""}"></label></div>
+ <div class="two"><label>Direção<input name="direcao" list="dl-dir" value="${esc(d?.direcao||"SF → Fornecedor")}">${dl("dl-dir",["SF → Fornecedor","Fornecedor → SF","Fornecedor → ECP","ECP → Fornecedor"])}</label>
+ <label>Tecnologia<input name="tecnologia" list="dl-tec" value="${esc(d?.tecnologia||"")}">${dl("dl-tec",[...new Set(["API REST","Web service SOAP","SFTP – CSV","SFTP – layout posicional","SFTP – Excel",...uniq(x=>x.tecnologia)])])}</label></div>
+ <div class="two"><label>Horas estimadas<input name="horasEstimadas" type="number" min="0" step="0.5" value="${d?.horasEstimadas??""}"></label><label>Horas realizadas<input name="horasRealizadas" type="number" min="0" step="0.5" value="${d?.horasRealizadas??""}"></label></div>
+ ${d&&(d.retrabalho||mx!=null)?`<p class="hint">Retrabalho registrado: ${esc(d.retrabalho||"sem motivo")}${mx!=null?` · já tinha chegado em ${esc(STAGES[mx])}`:""}</p>`:""}
+ <label>Anotação no histórico (opcional)<input name="nota" placeholder="Ex.: Reunião com o fornecedor"></label>
+ ${acts(d?"Excluir integração":"")}`,{k:"i",doc:d,oldSi:si});
+ const st=$("mf").elements.status,chk=()=>{const n=IDX[norm(st.value)];$("rwf").hidden=!(d&&si>=0&&n!=null&&n<si)};st.addEventListener("change",chk);chk();
+}
+function formPend(pid,intId){
+ const p=pid?DB.p.get(pid):null;const iid=p?.integracao||intId||"";
+ const ints=[...DB.i.values()].filter(i=>norm(i.automacao)!=="manual").sort(byId);
+ openModal(p?`Editar ${p.id}`:"Nova pendência",`
+ <label>Integração<select name="integracao" required>${ints.map(i=>`<option value="${esc(i.id)}"${i.id===iid?" selected":""}>${esc(i.id)} · ${esc(i.fornecedor)} · ${esc(i.processo)}</option>`).join("")}</select></label>
+ <label>Pendência<input name="pendencia" required placeholder="O que precisa acontecer" value="${esc(p?.pendencia||"")}"></label>
+ <div class="two"><label>Com quem<input name="comQuem" list="dl-own" required value="${esc(p?.comQuem||"Fornecedor")}">${dl("dl-own",OWN)}</label>
+ <label>Prazo<input name="prazo" type="date" value="${esc(p?.prazo||"")}"></label></div>
+ ${p?`<label>Status<select name="status">${opt(["Aberta","Resolvida"],p.status||"Aberta")}</select></label>`:""}
+ ${acts(p?"Excluir pendência":"")}`,{k:"p",doc:p});
+}
+async function saveModal(){
+ const c=modalCtx;if(!c)return;
+ if(c.k==="f"){
+  const nome=val("nome");if(!nome)return errOut("Informe o nome do fornecedor.");
+  const other=vendByName(nome);if(other&&(!c.doc||other.id!==c.doc.id))return errOut("Já existe um fornecedor com esse nome.");
+  const sa=val("sprintInicio"),sb=val("sprintFim");if(sa&&sb&&+sb<+sa)return errOut("A sprint de fim não pode ser antes da de início.");
+  const doc={id:c.doc?c.doc.id:nextId("f","F-"),nome,categoria:val("categoria"),time:val("time"),sprintInicio:sa,sprintFim:sb||sa};
+  const old=c.doc?.nome;
+  const ok=await W(async()=>{await put("f",doc);if(old&&norm(old)!==norm(nome)){for(const i of DB.i.values())if(norm(i.fornecedor)===norm(old))await put("i",{...i,fornecedor:nome})}},c.doc?"Fornecedor atualizado.":"Fornecedor cadastrado.");
+  if(ok)closeModal();return;
+ }
+ if(c.k==="i"){
+  const forn=val("fornecedor"),proc=val("processo");if(!forn)return errOut("Escolha o fornecedor.");if(!proc)return errOut("Informe o processo.");
+  const st=val("status"),auto=val("automacao"),nsi=IDX[norm(st)];
+  if(norm(auto)!=="manual"&&nsi==null)return errOut("Escolha o status.");
+  const d=c.doc,h=[];if(d?.historico)h.push(d.historico);
+  let etapaMax=d?.etapaMaxima||null,rw=val("retrabalho")||d?.retrabalho||null,hrw=val("horasRetrabalho")||d?.horasRetrabalho||null;
+  if(d&&c.oldSi>=0&&nsi!=null&&nsi!==c.oldSi){
+   if(nsi<c.oldSi){if(!val("retrabalho"))return errOut("Informe o motivo do retrabalho.");const om=etapaMax?IDX[norm(etapaMax)]??-1:-1;etapaMax=STAGES[Math.max(om,c.oldSi)];rw=val("retrabalho");hrw=val("horasRetrabalho")||null;h.push(`${ddmm()} – Voltou de ${STAGES[c.oldSi]} para ${st}: ${rw}`)}
+   else h.push(`${ddmm()} – ${STAGES[c.oldSi]} → ${st}`);
+  }
+  if(!d)h.push(`${ddmm()} – Integração cadastrada em ${st||"Manual"}`);
+  if(val("nota"))h.push(`${ddmm()} – ${val("nota")}`);
+  const doc={id:d?d.id:nextId("i","INT-"),fornecedor:forn,processo:proc,status:norm(auto)==="manual"?null:st,automacao:auto,direcao:val("direcao"),tecnologia:val("tecnologia"),horasEstimadas:val("horasEstimadas"),horasRealizadas:val("horasRealizadas"),etapaMaxima:etapaMax,retrabalho:rw,horasRetrabalho:hrw,historico:h.join("\n")};
+  const ok=await W(()=>put("i",doc),d?"Integração atualizada.":"Integração cadastrada.");if(ok)closeModal();return;
+ }
+ if(c.k==="p"){
+  const iid=val("integracao"),txt=val("pendencia"),own=val("comQuem");if(!iid)return errOut("Escolha a integração.");if(!txt)return errOut("Descreva a pendência.");if(!own)return errOut("Informe com quem está.");
+  const p=c.doc,stt=p?val("status")||"Aberta":"Aberta";
+  const doc={id:p?p.id:nextId("p","P-"),integracao:iid,pendencia:txt,comQuem:own,prazo:val("prazo"),status:stt,abertaEm:p?.abertaEm||todayISO(),resolvidaEm:stt==="Resolvida"?(p?.resolvidaEm||todayISO()):null};
+  const ok=await W(()=>put("p",doc),p?"Pendência atualizada.":"Pendência aberta.");if(ok)closeModal();
+ }
+}
+async function delModal(btn){
+ const c=modalCtx;if(!c||!c.doc)return;
+ if(!btn.classList.contains("sure")){btn.classList.add("sure");btn.textContent="Confirmar exclusão";return}
+ if(c.k==="i"){const ps=[...DB.p.values()].filter(p=>p.integracao===c.doc.id);const ok=await W(async()=>{for(const p of ps)await del("p",p.id);await del("i",c.doc.id)},`Integração excluída${ps.length?` com ${ps.length} pendência${ps.length>1?"s":""}`:""}.`);if(ok)closeModal();return}
+ const ok=await W(()=>del(c.k,c.doc.id),c.k==="f"?"Fornecedor excluído.":"Pendência excluída.");if(ok)closeModal();
+}
+async function nextStage(id){
+ const d=DB.i.get(id);if(!d)return;const si=IDX[norm(d.status)];if(si==null||si>=10)return;const ns=STAGES[si+1];
+ await W(()=>put("i",{...d,status:ns,historico:[d.historico,`${ddmm()} – ${d.status} → ${ns}`].filter(Boolean).join("\n")}),`${d.id}: ${ns}.`);
+}
+async function resolvePend(pid){const p=DB.p.get(pid);if(!p)return;await W(()=>put("p",{...p,status:"Resolvida",resolvidaEm:todayISO()}),"Pendência resolvida.")}
+
+/* ===== JSON: exportar e importar ===== */
+const exportData=()=>({f:[...DB.f.values()].sort(byId).map(d=>clean("f",d)),i:[...DB.i.values()].sort(byId).map(d=>clean("i",d)),p:[...DB.p.values()].sort(byId).map(d=>clean("p",d))});
+const FN={f:"fornecedores.json",i:"integracoes.json",p:"pendencias.json"};
+async function doExport(){
+ const x=exportData();let dlc=null;try{dlc=await window.claude?.use("downloads")}catch(e){}
+ if(dlc){let n=0;for(const k of["f","i","p"]){try{await dlc.save({filename:FN[k],data:JSON.stringify(x[k],null,2)});n++}catch(e){}}if(n){toast(`${n} arquivo${n>1?"s":""} exportado${n>1?"s":""}.`);return}}
+ openModal("Exportar JSON",`<p class="hint">O download não está disponível aqui. Copie o conteúdo de cada arquivo:</p>${["f","i","p"].map(k=>`<label>${FN[k]}<textarea readonly rows="5">${esc(JSON.stringify(x[k],null,2))}</textarea></label><button type="button" class="btn g" data-act="copy" data-k="${k}">Copiar ${FN[k]}</button>`).join("")}<div class="acts"><span class="r"><button type="button" class="btn" data-act="close">Fechar</button></span></div>`,{k:"x",x});
+}
+const kindJ=(name,arr)=>{const n=norm(name);if(/fornec/.test(n))return"f";if(/pend/.test(n))return"p";if(/integ/.test(n))return"i";const o=arr&&arr[0]||{};return"processo"in o?"i":"pendencia"in o?"p":"nome"in o?"f":null};
+async function readImport(files){
+ const got={},bad=[];
+ for(const f of files){try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:Array.isArray(j?.itens)?j.itens:null;const k=arr&&kindJ(f.name,arr);if(!k){bad.push(f.name);continue}got[k]=arr.filter(o=>o&&typeof o==="object"&&o.id).map(o=>clean(k,o))}catch(e){bad.push(f.name)}}
+ const ks=Object.keys(got);if(!ks.length){toast("Nenhum arquivo reconhecido. Use fornecedores.json, integracoes.json e pendencias.json.");return}
+ const nm={f:"fornecedores",i:"integrações",p:"pendências"};
+ openModal("Importar JSON",`<p class="hint">Vai substituir os dados atuais destas listas pelo conteúdo dos arquivos:</p><ul>${ks.map(k=>`<li><b>${got[k].length}</b> ${nm[k]} (hoje: ${DB[k].size})</li>`).join("")}</ul>${bad.length?`<p class="err">Ignorados: ${esc(bad.join(", "))}</p>`:""}<p class="hint">Listas sem arquivo ficam como estão. Dica: exporte antes, como cópia de segurança.</p><div class="acts"><span class="r"><button type="button" class="btn g" data-act="close">Cancelar</button><button type="button" class="btn" data-act="do-import">Importar</button></span></div>`,{k:"imp",got});
+}
+async function doImport(){
+ const g=modalCtx?.got;if(!g)return;const b=$("mf").querySelector('[data-act="do-import"]');b.disabled=true;b.textContent="Importando…";
+ const ok=await W(async()=>{for(const k of["f","i","p"]){if(!g[k])continue;const keep=new Set(g[k].map(d=>d.id));for(const id of [...DB[k].keys()])if(!keep.has(id))await del(k,id);for(const d of g[k]){const cur=DB[k].get(d.id);if(!cur||JSON.stringify(clean(k,cur))!==JSON.stringify(d))await put(k,d)}}},"Importação concluída.");
+ if(ok)closeModal();else{b.disabled=false;b.textContent="Importar"}
+}
+
+/* ===== eventos ===== */
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act;
+ if(act==="close"){e.preventDefault();closeModal();return}
+ if(act==="del"){e.preventDefault();delModal(a);return}
+ if(act==="copy"){e.preventDefault();const t=a.previousElementSibling.querySelector("textarea");navigator.clipboard?.writeText(t.value).then(()=>toast("Copiado."),()=>{t.select();toast("Selecione e copie com Ctrl+C.")});return}
+ if(act==="do-import"){e.preventDefault();doImport();return}
+ if(act==="export"){doExport();return}
+ if(act==="toggle-dt"){toggleDt(a.dataset.id);return}
+ if(act==="new-forn"){formForn();return}
+ if(act==="edit-forn"){formForn(a.dataset.f);return}
+ if(act==="new-int"){if(!DB.f.size){toast("Cadastre um fornecedor primeiro.");formForn();return}formInt(null,a.dataset.f);return}
+ if(act==="edit-int"){formInt(a.dataset.id);return}
+ if(act==="next-st"){nextStage(a.dataset.id);return}
+ if(act==="new-pend"){if(!DB.i.size){toast("Cadastre uma integração primeiro.");return}formPend(null,a.dataset.id);return}
+ if(act==="edit-pend"){formPend(a.dataset.id);return}
+ if(act==="res-pend"){resolvePend(a.dataset.id);return}
+});
+$("mf").addEventListener("submit",e=>{e.preventDefault();saveModal()});
+$("mbg").addEventListener("click",e=>{if(e.target.id==="mbg")closeModal()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mbg").hidden)closeModal()});
+$("f-imp").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)readImport(fs)});
+
+/* ===== início ===== */
+loadMaps(sampleDocs());rows=build([...DB.i.values()].sort(byId).map(iToRow),[...DB.p.values()].map(pToRow),[...DB.f.values()].map(fToRow));
+setStatusLine();all();
+(async()=>{
+ let db=null;try{db=await window.claude?.use("db")}catch(e){}
+ if(!db){dataMode="demo";setStatusLine();all();return}
+ dbh=db;
+ try{const u=await window.claude?.use("user");const c=u&&u.can?await u.can("data.write"):null;canW=c!==false}catch(e){canW=true}
+ const got={f:null,i:null,p:null};let first=false;
+ const timer=setTimeout(()=>{if(!first){dataMode="offline";setStatusLine();all()}},10000);
+ for(const k of["f","i","p"]){
+  db.collection(COL[k]).onSnapshot(sn=>{
+   got[k]=new Map(sn.docs.map(d=>{const x=d.data()||{};return[d.id,{...clean(k,x),id:d.id}]}));
+   if(got.f&&got.i&&got.p){if(!first){first=true;clearTimeout(timer)}dataMode="live";DB.f=got.f;DB.i=got.i;DB.p=got.p;setStatusLine();rebuild()}
+  },err=>{clearTimeout(timer);if(dataMode!=="live"){dataMode="offline";setStatusLine();all()}});
+ }
+})();
+
 }
 </script>
 </body>

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "P-01",
+    "integracao": "INT-02",
+    "pendencia": "Detalhar regras de dependentes do layout de alteração",
+    "comQuem": "Consultoria",
+    "prazo": "2026-12-22",
+    "status": "Aberta",
+    "abertaEm": "2026-12-12",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-02",
+    "integracao": "INT-03",
+    "pendencia": "Aprovar estimativa de 40h",
+    "comQuem": "TI cliente",
+    "prazo": "2026-12-20",
+    "status": "Aberta",
+    "abertaEm": "2026-12-15",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-03",
+    "integracao": "INT-04",
+    "pendencia": "Enviar layout do arquivo de coparticipação",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-17",
+    "status": "Aberta",
+    "abertaEm": "2026-11-28",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-04",
+    "integracao": "INT-04",
+    "pendencia": "Definir rubrica de desconto da coparticipação no ECP",
+    "comQuem": "Área RH",
+    "prazo": "2026-12-23",
+    "status": "Aberta",
+    "abertaEm": "2026-12-10",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-05",
+    "integracao": "INT-05",
+    "pendencia": "Massa de teste de dependentes em homologação",
+    "comQuem": "Área RH",
+    "prazo": "2026-12-12",
+    "status": "Resolvida",
+    "abertaEm": "2026-12-08",
+    "resolvidaEm": "2026-12-11"
+  },
+  {
+    "id": "P-06",
+    "integracao": "INT-07",
+    "pendencia": "Validar regra de cancelamento por desligamento x por opção",
+    "comQuem": "Área RH",
+    "prazo": "2026-12-21",
+    "status": "Aberta",
+    "abertaEm": "2026-12-17",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-07",
+    "integracao": "INT-08",
+    "pendencia": "Termo de aceite com o gestor de benefícios",
+    "comQuem": "Área RH",
+    "prazo": "2026-12-18",
+    "status": "Aberta",
+    "abertaEm": "2026-12-17",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-08",
+    "integracao": "INT-09",
+    "pendencia": "Pasta SFTP de produção",
+    "comQuem": "TI cliente",
+    "prazo": "2026-12-01",
+    "status": "Resolvida",
+    "abertaEm": "2026-11-25",
+    "resolvidaEm": "2026-12-03"
+  },
+  {
+    "id": "P-09",
+    "integracao": "INT-10",
+    "pendencia": "Liberar client ID e secret de homologação",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-16",
+    "status": "Aberta",
+    "abertaEm": "2026-12-09",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-10",
+    "integracao": "INT-10",
+    "pendencia": "Liberar IP do middleware na lista do fornecedor",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-20",
+    "status": "Aberta",
+    "abertaEm": "2026-12-11",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-11",
+    "integracao": "INT-10",
+    "pendencia": "Aprovar regra de saída no firewall",
+    "comQuem": "Segurança da Informação",
+    "prazo": "2026-12-22",
+    "status": "Aberta",
+    "abertaEm": "2026-12-11",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-12",
+    "integracao": "INT-11",
+    "pendencia": "Liberar regra de firewall para o SFTP",
+    "comQuem": "Segurança da Informação",
+    "prazo": "2026-12-23",
+    "status": "Aberta",
+    "abertaEm": "2026-12-15",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-13",
+    "integracao": "INT-12",
+    "pendencia": "Token de produção",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-11-25",
+    "status": "Resolvida",
+    "abertaEm": "2026-11-20",
+    "resolvidaEm": "2026-11-24"
+  },
+  {
+    "id": "P-14",
+    "integracao": "INT-13",
+    "pendencia": "Enviar WSDL e manual de integração",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-20",
+    "status": "Aberta",
+    "abertaEm": "2026-11-28",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-15",
+    "integracao": "INT-14",
+    "pendencia": "Enviar WSDL e manual de integração",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-20",
+    "status": "Aberta",
+    "abertaEm": "2026-11-28",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-16",
+    "integracao": "INT-16",
+    "pendencia": "Confirmar campos obrigatórios da API v2",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-22",
+    "status": "Aberta",
+    "abertaEm": "2026-12-15",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-17",
+    "integracao": "INT-16",
+    "pendencia": "Reaprovar estimativa com 16h de retrabalho",
+    "comQuem": "TI cliente",
+    "prazo": "2026-12-23",
+    "status": "Aberta",
+    "abertaEm": "2026-12-15",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-18",
+    "integracao": "INT-17",
+    "pendencia": "Confirmar se o retorno vem por webhook ou consulta",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-22",
+    "status": "Aberta",
+    "abertaEm": "2026-12-14",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-19",
+    "integracao": "INT-19",
+    "pendencia": "Enviar chave SSH",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-19",
+    "status": "Aberta",
+    "abertaEm": "2026-12-11",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-20",
+    "integracao": "INT-20",
+    "pendencia": "Enviar credenciais OAuth 2.0 de homologação",
+    "comQuem": "Fornecedor",
+    "prazo": "2026-12-20",
+    "status": "Aberta",
+    "abertaEm": "2026-12-16",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-21",
+    "integracao": "INT-21",
+    "pendencia": "Definir tratamento de marcações duplicadas",
+    "comQuem": "Área RH",
+    "prazo": "2026-12-23",
+    "status": "Aberta",
+    "abertaEm": "2026-12-15",
+    "resolvidaEm": null
+  },
+  {
+    "id": "P-22",
+    "integracao": "INT-22",
+    "pendencia": "Configurar proxy no API Management",
+    "comQuem": "TI cliente",
+    "prazo": "2026-12-22",
+    "status": "Aberta",
+    "abertaEm": "2026-12-16",
+    "resolvidaEm": null
+  }
+]
