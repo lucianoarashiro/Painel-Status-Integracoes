@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de integrações</title>
+<meta name="claude:search" content="Painel gamificado para acompanhar as integrações de um projeto SAP SuccessFactors com vários fornecedores. Cada fornecedor é uma unidade com uma trilha em zigue-zague de círculos grandes e coloridos, um por integração, como num app de aprendizado de idiomas; tocar num círculo mostra a etapa, a pendência e as horas. No topo, progresso geral em anel e contadores; no fim, quem está devendo e horas. Dá para colar os dados da própria planilha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#fff,#131f24);--ink:light-dark(#3c3c3c,#f1f7fb);--mute:light-dark(#9a9a9a,#a8bac4);--line:light-dark(#e5e5e5,#37464f);--card:light-dark(#fff,#1a2a31);
+--pre:#afafaf;--pre2:#8f8f8f;--spec:#a26bf5;--spec2:#7c45d6;--dev:#2fa4f5;--dev2:#1a7fc4;--val:#ff9f1a;--val2:#d97e00;--done:#ffc21a;--done2:#d9a000;--red:#ff4b4b;--red2:#d93030}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:700;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:24px max(4vw,16px) 72px}
+h1,h2,h3{margin:0;font-weight:900;line-height:1.1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--dev);outline-offset:3px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 4px 0 var(--line)}
+.ring{width:112px;height:112px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:900}
+.hero h1{font-size:clamp(22px,4vw,28px)}
+.hero p{margin:4px 0 12px;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;border:2px solid var(--line);font-size:15px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip.hot{border-color:var(--red);color:var(--red)}
+@media(max-width:420px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.chips{justify-content:center}}
+.fl{display:flex;gap:8px;margin:20px 0 4px;overflow-x:auto;padding:2px 2px 6px}
+.fl button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 16px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 var(--line);font-weight:800}
+.fl button[aria-pressed=true]{background:light-dark(#ddf4ff,#1d3a4a);border-color:var(--dev);color:var(--dev2);box-shadow:0 3px 0 var(--dev)}
+.fl button:active{transform:translateY(3px);box-shadow:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+</style>
+<section class="hero">
+  <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--done)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringpct">0%</b></div>
+  <div><h1 id="title">Integrações</h1><p id="sub"></p><div class="chips" id="chips"></div></div>
+</section>
+<div class="fl" role="group" aria-label="Filtro">
+  <button data-f="all" aria-pressed="true">Todas</button>
+  <button data-f="pend" aria-pressed="false">Com pendência</button>
+  <button data-f="late" aria-pressed="false">Atrasadas</button>
+  <button data-f="done" aria-pressed="false">Concluídas</button>
+</div>
+<div class="key"><span style="--c:var(--pre)">Pré-requisitos</span><span style="--c:var(--spec)">Especificação</span><span style="--c:var(--dev)">Desenvolvimento</span><span style="--c:var(--val)">Validação</span><span style="--c:var(--done)">Concluída</span></div>
+
+<style>
+.unit{margin-top:36px}
+.ub{border-radius:18px;padding:16px 18px;color:#fff;background:var(--u);box-shadow:0 5px 0 var(--u2);display:grid;gap:10px}
+.ub .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ub h2{font-size:22px}
+.ub small{font-size:14px;opacity:.9}
+.ubar{height:14px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden}
+.ubar i{display:block;height:100%;border-radius:8px;background:#fff}
+.path{display:grid;gap:18px;padding:26px 0 6px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-left:var(--x)}
+.node{position:relative;width:72px;height:66px;border-radius:50%;border:0;background:var(--c);box-shadow:0 7px 0 var(--c2);cursor:pointer;display:grid;place-items:center;color:#fff;margin-bottom:7px}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--c2)}
+.node svg{width:30px;height:30px}
+.node.man{background:light-dark(#f2f2f2,#25343b);box-shadow:0 7px 0 var(--line);color:var(--mute)}
+.node.cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:.35}
+.badge{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;border:3px solid var(--bg)}
+.lbl{display:grid;gap:2px}
+.lbl b{font-size:16px;font-weight:800;line-height:1.25}
+.lbl span{font-size:14px;color:var(--mute)}
+.lbl span.c{color:var(--c2)}
+.it.manual .lbl b{color:var(--mute);text-decoration:line-through}
+.bub{grid-column:1/-1;border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 0 var(--line);font-size:15px;display:grid;gap:10px;margin-top:4px}
+.bub[hidden]{display:none}
+.dots{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.dots i{height:10px;border-radius:5px;background:var(--line)}
+.dots i.on{background:var(--c)}
+.pend{background:light-dark(#ffeaea,#3b2224);color:light-dark(#c62828,#ff9a9a);border-radius:12px;padding:10px 12px}
+.bub dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:0;font-weight:600}
+.bub dt{color:var(--mute)}
+.bub dd{margin:0}
+.none{padding:32px 0;text-align:center;color:var(--mute)}
+</style>
+<div id="units"></div>
+
+<style>
+.box{margin-top:48px;border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
+.box h2{font-size:20px;margin-bottom:12px}
+.who{display:grid;gap:12px}
+.who div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.who .wb{grid-column:1/-1;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.who .wb i{display:block;height:100%;border-radius:8px;background:var(--red)}
+.who em{font-style:normal;color:var(--mute);font-size:14px}
+.hrsbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hrsbig b{font-size:36px;font-weight:900}
+.hrsbig span{color:var(--mute)}
+.hb{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 8px}
+.hb i{display:block;height:100%;border-radius:8px;background:var(--dev)}
+</style>
+<section class="box" id="devendo"><h2>Quem está devendo</h2><div class="who" id="who"></div></section>
+<section class="box" id="horas"><h2>Horas</h2><div id="hrs"></div></section>
+
+<style>
+footer{margin-top:40px;font-size:14px;color:var(--mute);font-weight:600}
+footer details{border-top:2px solid var(--line);padding:14px 0}
+footer summary{cursor:pointer;font-weight:800;min-height:28px}
+footer ul{padding-left:1.1em}
+textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink)}
+.btn{margin:10px 10px 0 0;min-height:44px;padding:8px 18px;border:0;border-radius:14px;background:var(--dev);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--dev2);cursor:pointer}
+.btn.g{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+</style>
+<footer>
+  <details><summary>Como os números são calculados</summary><ul>
+    <li>Cada círculo é uma integração: fornecedor + processo.</li>
+    <li>A cor mostra a fase: pré-requisitos (documentação, credenciais, proxy), especificação (criação e validação/estimativa), desenvolvimento (desenvolvimento, testes unitários, validação tech), validação (validação da área, signoff) e concluída.</li>
+    <li>Progresso: cada uma das 11 etapas vale 10%. Processos manuais ficam fora das contas.</li>
+    <li>A estimativa de horas entra a partir de “Validando especificação / estimativa”.</li></ul></details>
+  <details><summary>Usar com os dados da sua planilha</summary>
+    <p>Copie a tabela com o cabeçalho e cole abaixo. Colunas, nesta ordem: ID, Fornecedor, Categoria, Processo, Direção, Tecnologia, Automação, Status, Pendência, Pendência com, Data de retorno, Horas estimadas, Horas realizadas, Histórico. Os dados ficam só no seu navegador.</p>
+    <textarea id="ta" placeholder="Cole aqui"></textarea>
+    <button class="btn" id="load">Atualizar</button><button class="btn g" id="reset">Voltar ao exemplo</button>
+    <p id="msg"></p></details>
+</footer>
+</main>
+
+<script>
+{
+const STAGES=["Aguardando documentação","Aguardando credenciais de acesso","Criando proxy","Criando especificação","Validando especificação / estimativa","Em desenvolvimento","Em testes unitários","Em validação tech","Em validação área","Aguardando signoff","Concluído"];
+const norm=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+const IDX=Object.fromEntries(STAGES.map((s,i)=>[norm(s),i]));
+const PH=i=>i===10?"done":i>=8?"val":i>=5?"dev":i>=3?"spec":"pre";
+const PHN={pre:"Pré-requisitos",spec:"Especificação",dev:"Desenvolvimento",val:"Validação",done:"Concluída"};
+const ICON={
+ pre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ spec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
+ val:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ man:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12"/></svg>'};
+const UC=[["#a26bf5","#7c45d6"],["#2fa4f5","#1a7fc4"],["#ff7a45","#d95a26"],["#14b8a6","#0e8f81"],["#ec5ba6","#c43a84"],["#5b7cfa","#3a59d6"]];
+const XS=[0,40,80,40];
+
+const SAMPLE=[
+["INT-01","SaúdeVida Planos","Benefícios","Adesão ao plano de saúde","SF → Fornecedor","SFTP – layout posicional","Automática","Em desenvolvimento","","","",60,34,""],
+["INT-02","SaúdeVida Planos","Benefícios","Alteração de plano e dependentes","SF → Fornecedor","SFTP – layout posicional","Automática","Criando especificação","Layout de alteração difere do de adesão; detalhando regras de dependentes","Consultoria","2026-12-22","","",""],
+["INT-03","SaúdeVida Planos","Benefícios","Cancelamento do plano de saúde","SF → Fornecedor","SFTP – layout posicional","Automática","Validando especificação / estimativa","Estimativa de 40h aguardando aprovação","TI cliente","2026-12-20",40,"",""],
+["INT-04","SaúdeVida Planos","Benefícios","Coparticipação para a folha","Fornecedor → ECP","SFTP – layout posicional","Automática","Aguardando documentação","Layout do arquivo de coparticipação não enviado","Fornecedor","2026-12-17","","",""],
+["INT-05","OdontoBem","Benefícios","Adesão ao plano odontológico","SF → Fornecedor","API REST","Automática","Em validação tech","","","",48,46,""],
+["INT-06","OdontoBem","Benefícios","Alteração de dependentes","SF → Fornecedor","API REST","Automática","Em testes unitários","","","",32,30,""],
+["INT-07","OdontoBem","Benefícios","Cancelamento do plano odontológico","SF → Fornecedor","API REST","Automática","Em validação área","Validar regra de cancelamento por desligamento x por opção","Área RH","2026-12-21",24,26,""],
+["INT-08","Vale Mais","Benefícios","Adesão e alteração de valores VR/VA","SF → Fornecedor","API REST","Automática","Aguardando signoff","Termo de aceite com o gestor de benefícios","Área RH","2026-12-18",56,52,""],
+["INT-09","Vale Mais","Benefícios","Pedido de crédito mensal","SF → Fornecedor","SFTP – CSV","Semiautomática","Concluído","","","",40,38,""],
+["INT-10","Vale Mais","Benefícios","Cancelamento VR/VA","SF → Fornecedor","API REST","Automática","Aguardando credenciais de acesso","Client ID e secret de homologação não liberados","Fornecedor","2026-12-16","","",""],
+["INT-11","Seguro Vida Prime","Benefícios","Movimentação mensal (adesão e cancelamento num arquivo só)","SF → Fornecedor","SFTP – Excel","Semiautomática","Criando proxy","Liberar regra de firewall para o SFTP","Segurança da Informação","2026-12-23","","",""],
+["INT-12","MoveFit","Benefícios","Elegibilidade à academia","SF → Fornecedor","API REST","Automática","Concluído","","","",32,30,""],
+["INT-13","Previ+","Previdência","Adesão à previdência privada","SF → Fornecedor","Web service SOAP","Automática","Aguardando documentação","WSDL e manual de integração","Fornecedor","2026-12-20","","",""],
+["INT-14","Previ+","Previdência","Alteração de contribuição","SF → Fornecedor","Web service SOAP","Automática","Aguardando documentação","WSDL e manual de integração","Fornecedor","2026-12-20","","",""],
+["INT-15","Previ+","Previdência","Cancelamento da previdência","—","Portal do fornecedor","Manual","","","","","","",""],
+["INT-16","Banco Horizonte","Banco","Abertura de conta salário","SF → Fornecedor","API REST","Automática","Em desenvolvimento","","","",80,22,""],
+["INT-17","Banco Horizonte","Banco","Retorno da conta aberta","Fornecedor → SF","API REST","Automática","Validando especificação / estimativa","Confirmar se o retorno vem por webhook ou consulta","Fornecedor","2026-12-22",36,"",""],
+["INT-18","Consignado Fácil","Consignado","Envio de margem consignável","SF → Fornecedor","SFTP – CSV","Automática","Criando especificação","","","","","",""],
+["INT-19","Consignado Fácil","Consignado","Retorno de descontos para a folha","Fornecedor → ECP","SFTP – CSV","Automática","Aguardando credenciais de acesso","Chave SSH do fornecedor não recebida","Fornecedor","2026-12-19","","",""],
+["INT-20","Ponto Certo","Ponto","Cadastro de colaboradores no relógio","SF → Fornecedor","API REST","Automática","Em testes unitários","","","",40,35,""],
+["INT-21","Ponto Certo","Ponto","Marcações para a folha","Fornecedor → ECP","API REST","Automática","Em desenvolvimento","Definir tratamento de marcações duplicadas","Área RH","2026-12-23",72,48,""],
+["INT-22","TalentHub","Recrutamento","Pré-admissão","Fornecedor → SF","API REST","Automática","Criando proxy","Proxy no API Management em configuração","TI cliente","2026-12-22","","",""],
+["INT-23","AprendaJá","Treinamento","Cadastro e desligamento de usuários","SF → Fornecedor","SFTP – CSV","Automática","Concluído","","","",24,20,""],
+["INT-24","Farmácia Club","Benefícios","Elegibilidade ao convênio farmácia","—","E-mail","Manual","","","","","","",""]];
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=v=>{if(v===""||v==null)return null;if(typeof v==="number")return v;const n=Number(String(v).trim().replace(",","."));return isNaN(n)?null:n};
+const fmt=n=>(n??0).toLocaleString("pt-BR");
+const pct=x=>Math.round(x*100)+"%";
+const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const parseD=s=>{if(!s)return null;s=String(s).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m)return new Date(m[3].length==2?2000+ +m[3]:+m[3],m[2]-1,+m[1]);return null};
+const dd=d=>d?d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"—";
+
+function toObj(r){
+ const man=norm(r[6]).startsWith("manual"),si=IDX[norm(r[7])];
+ const o={id:r[0],forn:r[1]||"Sem fornecedor",cat:r[2]||"",proc:r[3],dir:r[4],tec:r[5],semi:norm(r[6]).startsWith("semi"),man,si:man?-1:(si??-1),stRaw:r[7],pend:(r[8]||"").trim(),own:(r[9]||"").trim(),date:parseD(r[10]),he:num(r[11]),hr:num(r[12])};
+ o.ph=man?"man":o.si>=0?PH(o.si):"pre";
+ o.prog=!man&&o.si>=0?o.si/10:0;o.done=o.si===10;
+ o.hasPend=!man&&!o.done&&!!o.pend&&!!o.own;o.late=o.hasPend&&o.date&&o.date<today;
+ return o;
+}
+let rows=SAMPLE.map(toObj),isSample=true,filt="all",openId=null;
+const $=i=>document.getElementById(i);
+
+function hero(){
+ const sc=rows.filter(r=>!r.man),T=sc.length||1,avg=sc.reduce((a,r)=>a+r.prog,0)/T;
+ const done=sc.filter(r=>r.done).length,pend=sc.filter(r=>r.hasPend).length,late=sc.filter(r=>r.late).length;
+ $("arc").style.strokeDashoffset=314.16*(1-avg);$("ringpct").textContent=pct(avg);
+ $("title").textContent=`${done} de ${sc.length} integrações concluídas`;
+ $("sub").textContent=`${new Set(sc.map(r=>r.forn)).size} fornecedores · `+(isSample?"dados fictícios":"seus dados");
+ const c=p=>sc.filter(r=>r.ph===p).length;
+ $("chips").innerHTML=`<span class="chip"><i style="--c:var(--dev)"></i>${c("dev")} em desenvolvimento</span><span class="chip"><i style="--c:var(--red)"></i>${pend} pendências</span>`+(late?`<span class="chip hot">${late} atrasada${late>1?"s":""}</span>`:"");
+}
+function units(){
+ const pass=r=>filt==="all"||(filt==="pend"&&r.hasPend)||(filt==="late"&&r.late)||(filt==="done"&&r.done);
+ const g={};rows.forEach(r=>(g[r.forn]=g[r.forn]||[]).push(r));
+ const L=Object.entries(g).map(([f,its])=>{const sc=its.filter(r=>!r.man);return{f,its:its.filter(pass),cat:its[0].cat,n:sc.length,d:sc.filter(r=>r.done).length,p:sc.length?sc.reduce((a,r)=>a+r.prog,0)/sc.length:0}}).filter(u=>u.its.length);
+ if(!L.length){$("units").innerHTML=`<p class="none">Nada por aqui.</p>`;return}
+ $("units").innerHTML=L.map((u,ui)=>{const [c1,c2]=UC[ui%UC.length];
+  return`<section class="unit"><div class="ub" style="--u:${c1};--u2:${c2}"><div class="r"><h2>${esc(u.f)}</h2><small>${esc(u.cat)}</small></div><div class="ubar" role="img" aria-label="${pct(u.p)}"><i style="width:${u.p*100}%"></i></div><small>${u.d} de ${u.n} concluída${u.n===1?"":"s"} · ${pct(u.p)}</small></div><div class="path">${u.its.map((r,i)=>step(r,XS[i%XS.length])).join("")}</div></section>`}).join("");
+}
+function step(r,x){
+ const k=r.ph,cv=k==="man"?"":`--c:var(--${k});--c2:var(--${k}2);`;
+ const stTxt=r.man?"Manual · fora do escopo":(STAGES[r.si]||r.stRaw||"Sem status");
+ const open=openId===r.id;
+ const sub=r.man?`<span>${esc(stTxt)}</span>`:`<span class="c">${esc(stTxt)}</span>`+(r.hasPend?`<span style="color:var(--red)">${r.late?"Atrasado":"Pendente"} · com ${esc(r.own)}</span>`:"");
+ const bub=r.man?"":`<div class="bub" ${open?"":"hidden"}><div><div class="dots" role="img" aria-label="Etapa ${r.si+1} de 11">${STAGES.map((_,i)=>`<i class="${i<=r.si?"on":""}"></i>`).join("")}</div><span class="mute" style="font-size:13px">Etapa ${r.si+1} de 11 · ${PHN[k]}</span></div>${r.hasPend?`<div class="pend">Com ${esc(r.own)}: ${esc(r.pend)} · ${r.late?"atrasado desde":"até"} ${dd(r.date)}</div>`:""}<dl><dt>Direção</dt><dd>${esc(r.dir)}</dd><dt>Tecnologia</dt><dd>${esc(r.tec)}</dd><dt>Automação</dt><dd>${r.semi?"Semiautomática":"Automática"}</dd><dt>Horas</dt><dd>${r.he!=null?`${fmt(r.hr)} de ${fmt(r.he)} h`:"Sem estimativa"}</dd></dl></div>`;
+ return`<div class="step it${r.man?" manual":""}" style="--x:${x}px;${cv}"><button class="node${r.man?" man":""}${r.hasPend||(!r.done&&!r.man&&r.si>=5)?" cur":""}" data-id="${esc(r.id)}" aria-expanded="${open}" aria-label="${esc(r.proc)}: ${esc(stTxt)}">${ICON[k]}${r.hasPend?`<span class="badge">!</span>`:""}</button><div class="lbl"><b>${esc(r.proc)}</b>${sub}</div>${bub}</div>`;
+}
+function who(){
+ const p=rows.filter(r=>r.hasPend),g={};p.forEach(r=>(g[r.own]=g[r.own]||[]).push(r));
+ const L=Object.entries(g).sort((a,b)=>b[1].length-a[1].length),mx=Math.max(1,...L.map(x=>x[1].length));
+ $("who").innerHTML=L.length?L.map(([o,its])=>`<div><span>${esc(o)} <em>${its.filter(r=>r.late).length?`· ${its.filter(r=>r.late).length} atrasada(s)`:""}</em></span><b>${its.length}</b><span class="wb"><i style="width:${its.length/mx*100}%"></i></span></div>`).join(""):`<p class="mute">Ninguém devendo nada.</p>`;
+}
+function hrs(){
+ const sc=rows.filter(r=>!r.man);const he=sc.reduce((a,r)=>a+(r.he||0),0),hr=sc.reduce((a,r)=>a+(r.hr||0),0),no=sc.filter(r=>r.he==null).length;
+ $("hrs").innerHTML=`<div class="hrsbig"><b>${fmt(hr)} h</b><span>de ${fmt(he)} h estimadas</span></div><div class="hb"><i style="width:${he?Math.min(1,hr/he)*100:0}%"></i></div><span class="mute" style="font-size:15px">${no} integraç${no===1?"ão":"ões"} ainda sem estimativa.</span>`;
+}
+function all(){hero();units();who();hrs()}
+
+document.querySelector(".fl").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;filt=b.dataset.f;document.querySelectorAll(".fl button").forEach(x=>x.setAttribute("aria-pressed",x===b));openId=null;units()});
+$("units").addEventListener("click",e=>{const b=e.target.closest(".node");if(!b||b.classList.contains("man"))return;const id=b.dataset.id;openId=openId===id?null:id;
+ document.querySelectorAll(".node").forEach(n=>{const o=n.dataset.id===openId;n.setAttribute("aria-expanded",o);const bub=n.parentElement.querySelector(".bub");if(bub)bub.hidden=!o})});
+
+function parseTSV(t){
+ const out=[];let row=[],cell="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"'&&cell==="")q=true;else if(c=="\t"){row.push(cell);cell=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(cell);out.push(row);row=[];cell=""}else cell+=c}
+ if(cell||row.length){row.push(cell);out.push(row)}
+ return out.filter(r=>r.some(x=>x.trim()));
+}
+const rowsFrom=s=>{const g=parseTSV(s),h=g.findIndex(r=>/^id$/i.test((r[0]||"").trim())&&/fornecedor/i.test(r[1]||""));return(h>=0?g.slice(h+1):g).filter(r=>r.length>=4&&r[0].trim()).map(r=>toObj(r.map(x=>x.trim())))};
+$("load").addEventListener("click",()=>{const d=rowsFrom($("ta").value);if(!d.length){$("msg").textContent="Não encontrei linhas. Copie com o cabeçalho (ID, Fornecedor…).";return}
+ rows=d;isSample=false;openId=null;try{localStorage.setItem("painelInteg",$("ta").value)}catch(e){}
+ const bad=d.filter(r=>!r.man&&r.si<0).map(r=>r.id);$("msg").textContent=`${d.length} processos carregados.`+(bad.length?` Status fora das 11 etapas: ${bad.join(", ")}.`:"");all();window.scrollTo({top:0,behavior:"smooth"})});
+$("reset").addEventListener("click",()=>{rows=SAMPLE.map(toObj);isSample=true;$("ta").value="";try{localStorage.removeItem("painelInteg")}catch(e){}$("msg").textContent="Exemplo restaurado.";all()});
+try{const s=localStorage.getItem("painelInteg");if(s){const d=rowsFrom(s);if(d.length){rows=d;isSample=false;$("ta").value=s}}}catch(e){}
+all();
+}
+</script>
+</body>
+</html>
